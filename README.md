@@ -64,24 +64,26 @@ Upload the **contents** of `dist-s3/` to the root of the bucket. The bucket URL 
 ## Customer journey
 
 ```
-widget:     closed → welcome (your name) → request → "Start video call"
-call page:                                              → call lobby (~8 s) → video call → call ended → back to the site
-                                                                    ↘ unavailable → try again / back to the site
+widget:     closed → welcome (your name) → request → translator (female / male / no preference)
+                       → "Start video call"
+call page:  call lobby (~8 s) → video call → call ended → back to the site
+                   ↘ unavailable → try again / back to the site
 ```
 
 1. Click the accessibility launcher. The panel opens in **Arabic (RTL)** by default.
 2. **Welcome**: "هل تحتاج إلى مساعدة؟". There is no sign-in; the only field is **Your name** (*اسمك*), then *طلب المساعدة*.
-3. **Assistance request**: explains that the partner **and** the translator join together. There is nothing to choose. The button *بدء مكالمة الفيديو* (Start video call) takes the customer to the call page.
-4. **Call page** (`/call`, served by the widget app, see below). Same layout as the call screen in the Translator app. **Lobby**: the call screen opens straight away with three seats. You are already there; the translator and the partner join one after the other (*Searching…* → *Connecting…* → *Connected*, shown as a chip on each tile), while a card over the main view says *Waiting for everyone to join* and what is happening right now. The header pill shows *Not started* and the red button says *Leave*. The translator joins after about 4 seconds and the partner after another 4 (about 8 seconds in total); then a green banner "Everyone joined. The call has started." appears briefly and the pill turns green with the call timer.
-5. **Video call**: one shared call with three participants. The **translator** is the large main view; **you** are in the small tile in the start corner and the **partner** (name shown, e.g. "Khalid Al-Harbi") in the end corner (they swap sides in Arabic/RTL). Instead of photos each view shows a role icon with a caption (**TRANSLATOR**, **PARTNER**, **USER**). Mute and Camera are visual toggles. **End call** asks for confirmation and ends the whole call.
-6. **Call ended**: the customer can rate the call with 1–5 stars (click, or use the arrow keys). The rating is only kept in the page state and not sent anywhere. A large *إغلاق* (Close) button takes the customer back to the site they came from.
+3. **Assistance request**: explains that the partner **and** the translator join together. *التالي* (Next) goes on to the translator choice.
+4. **Choose your translator** (marked **Optional**): *Female translator*, *Male translator* or *No preference*. A note says the step can be skipped: *No preference* is selected by default, so *Start video call* works without choosing anything, and the first available translator is connected. Native radio buttons, so the arrow keys move between them. The choice is kept when going back. *بدء مكالمة الفيديو* (Start video call) takes the customer to the call page and passes the choice on (`translator=female|male`; left out for no preference). On the call page it only changes the search message (e.g. "Looking for an available partner and a female translator..."), since the matching itself is simulated.
+5. **Call page** (`/call`, served by the widget app, see below). Same layout as the call screen in the Translator app. **Lobby**: the call screen opens straight away with three seats. You are already there; the translator and the partner join one after the other (*Searching…* → *Connecting…* → *Connected*, shown as a chip on each tile), while a card over the main view says *Waiting for everyone to join* and what is happening right now. The header pill shows *Not started* and the red button says *Leave*. The translator joins after about 4 seconds and the partner after another 4 (about 8 seconds in total); then a green banner "Everyone joined. The call has started." appears briefly and the pill turns green with the call timer.
+6. **Video call**: one shared call with three participants. The **translator** is the large main view; **you** are in the small tile in the start corner and the **partner** (name shown, e.g. "Khalid Al-Harbi") in the end corner (they swap sides in Arabic/RTL). Instead of photos each view shows a role icon with a caption (**TRANSLATOR**, **PARTNER**, **USER**). Mute and Camera are visual toggles. **End call** asks for confirmation and ends the whole call.
+7. **Call ended**: the customer can rate the call with 1–5 stars (click, or use the arrow keys). The rating is only kept in the page state and not sent anywhere. A large *إغلاق* (Close) button takes the customer back to the site they came from.
 
 The small language button in the header (widget and call page) shows the other language ("English" or "العربية"). Switching at any point changes the language and direction without restarting the flow.
 Closing the widget mid-flow (the × button or `Esc`) keeps your place, so reopening continues where you left off.
 
 ### The call page
 
-The call does not happen inside the widget: *Start video call* navigates the whole browser tab (not only the iframe) to `http://localhost:3001/call`. The page gets three query parameters: `lang` (`ar` / `en`), `returnUrl` (where to go when the call is cancelled or finished; only `http(s)` URLs are accepted) and `scenario` (the demo switch below, forwarded as is). The call page can also be opened directly: http://localhost:3001/call?lang=en
+The call does not happen inside the widget: *Start video call* navigates the whole browser tab (not only the iframe) to `http://localhost:3001/call`. The page gets these query parameters: `lang` (`ar` / `en`), `translator` (`female` / `male`, left out for no preference), `returnUrl` (where to go when the call is cancelled or finished; only `http(s)` URLs are accepted) and `scenario` (the demo switch below, forwarded as is). The call page can also be opened directly: http://localhost:3001/call?lang=en
 
 ### Scenario: support is currently unavailable
 

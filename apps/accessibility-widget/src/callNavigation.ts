@@ -6,10 +6,11 @@
  * customer to the call page, which is served by the widget app itself.
  * The page gets these query parameters:
  *   lang       – language chosen in the widget ("ar" | "en")
+ *   translator – translator preference ("female" | "male"); left out for no preference
  *   returnUrl  – where to send the customer when the call is cancelled or finished
  *   scenario   – demo switch forwarded as is (e.g. "unavailable", see demoScenario.ts)
  */
-import type { Language } from './types';
+import type { Language, TranslatorGender } from './types';
 import { isEmbedded } from './hostBridge';
 
 export const CALL_PAGE_PATH = `${import.meta.env.BASE_URL}call/`;
@@ -20,9 +21,10 @@ function getReturnUrl(): string {
   return document.referrer || window.location.origin + '/';
 }
 
-export function buildCallPageUrl(language: Language): string {
+export function buildCallPageUrl(language: Language, translatorGender: TranslatorGender): string {
   const url = new URL(CALL_PAGE_PATH, window.location.origin);
   url.searchParams.set('lang', language);
+  if (translatorGender !== 'any') url.searchParams.set('translator', translatorGender);
   url.searchParams.set('returnUrl', getReturnUrl());
   const scenario = new URLSearchParams(window.location.search).get('scenario');
   if (scenario) url.searchParams.set('scenario', scenario);
@@ -30,8 +32,8 @@ export function buildCallPageUrl(language: Language): string {
 }
 
 /** Takes the whole browser tab (not only the iframe) to the call page. */
-export function goToCallPage(language: Language) {
-  const url = buildCallPageUrl(language);
+export function goToCallPage(language: Language, translatorGender: TranslatorGender) {
+  const url = buildCallPageUrl(language, translatorGender);
   if (!isEmbedded) {
     window.location.assign(url);
     return;
@@ -43,6 +45,11 @@ export function goToCallPage(language: Language) {
     // Some browsers/hosts block top-level navigation from an iframe: fall back to a new tab.
     window.open(url, '_blank', 'noopener');
   }
+}
+
+/** Translator preference from the call page URL; anything else means no preference. */
+export function parseTranslatorGender(value: string | null): TranslatorGender {
+  return value === 'female' || value === 'male' ? value : 'any';
 }
 
 /** Only http(s) URLs are accepted as a return target. */

@@ -22,6 +22,17 @@ const en = {
   communicationMethod: 'Communication method',
   videoCall: 'Video call',
   startCall: 'Start video call',
+  next: 'Next',
+
+  genderTitle: 'Choose your translator',
+  genderDescription: 'Would you like a female or a male sign language translator?',
+  genderLegend: 'Translator',
+  genderFemale: 'Female translator',
+  genderMale: 'Male translator',
+  genderAny: 'No preference',
+  genderAnyHint: 'Usually the quickest.',
+  optional: 'Optional',
+  genderOptionalNote: 'You can skip this step. Without a choice, we connect the first available translator.',
 
   unavailableTitle: 'Assistance is not available right now',
   unavailableDescription:
@@ -42,6 +53,8 @@ const en = {
   waitingForParticipants: 'Waiting for everyone to join',
   lobbyNote: 'The call starts, with video, when your partner and the translator have joined.',
   lobbySearching: 'Looking for an available partner and translator...',
+  lobbySearchingFemale: 'Looking for an available partner and a female translator...',
+  lobbySearchingMale: 'Looking for an available partner and a male translator...',
   lobbyTranslatorConnecting: 'Translator found. Connecting...',
   lobbyPartnerSearching: 'The translator joined. Waiting for your partner...',
   lobbyPartnerConnecting: 'Your partner was found. Connecting...',
@@ -96,6 +109,17 @@ const ar: Translation = {
   communicationMethod: 'طريقة التواصل',
   videoCall: 'مكالمة فيديو',
   startCall: 'بدء مكالمة الفيديو',
+  next: 'التالي',
+
+  genderTitle: 'اختر المترجم',
+  genderDescription: 'هل تفضّل مترجمة أم مترجماً للغة الإشارة؟',
+  genderLegend: 'المترجم',
+  genderFemale: 'مترجمة (أنثى)',
+  genderMale: 'مترجم (ذكر)',
+  genderAny: 'لا يهم',
+  genderAnyHint: 'غالباً الأسرع.',
+  optional: 'اختياري',
+  genderOptionalNote: 'يمكنك تخطي هذه الخطوة. إذا لم تختر، نوصلك بأول مترجم متاح.',
 
   unavailableTitle: 'المساعدة غير متاحة حالياً',
   unavailableDescription:
@@ -116,6 +140,8 @@ const ar: Translation = {
   waitingForParticipants: 'في انتظار انضمام الجميع',
   lobbyNote: 'تبدأ المكالمة، مع الفيديو، عند انضمام الشريك والمترجم.',
   lobbySearching: 'جاري البحث عن شريك ومترجم متاحين...',
+  lobbySearchingFemale: 'جاري البحث عن شريك ومترجمة متاحين...',
+  lobbySearchingMale: 'جاري البحث عن شريك ومترجم (ذكر) متاحين...',
   lobbyTranslatorConnecting: 'تم العثور على مترجم. جاري الاتصال...',
   lobbyPartnerSearching: 'انضم المترجم. في انتظار الشريك...',
   lobbyPartnerConnecting: 'تم العثور على الشريك. جاري الاتصال...',

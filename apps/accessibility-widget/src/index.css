@@ -350,6 +350,75 @@ button {
 
 .field-error { color: var(--danger-text); font-size: 0.9rem; font-weight: 600; }
 
+/* "Optional" badge + note above an optional choice. */
+.optional-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.optional-badge {
+  flex: none;
+  padding: 1px 10px;
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius-pill);
+  color: var(--cyan-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Translator choice: native radio buttons in large cards. The selected card gets the brand border. */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.choice:hover { border-color: var(--border-strong); }
+
+.choice:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+/* The ring is drawn on the card instead. */
+.choice input:focus-visible { outline: none; }
+
+.choice-text { display: flex; flex-direction: column; gap: 2px; }
+.choice-label { font-weight: 700; }
+.choice-hint { color: var(--text-muted); font-size: 0.85rem; }
+
 /* =========================================================
    Buttons — pill shaped, as in the Partner App
    ========================================================= */

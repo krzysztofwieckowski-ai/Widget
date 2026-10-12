@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Language, Step } from './types';
+import type { Language, Step, TranslatorGender } from './types';
 import { getDirection, translations } from './i18n';
 import { isEmbedded, notifyHost } from './hostBridge';
 import Launcher from './components/Launcher';
 import WidgetPanel from './components/WidgetPanel';
 import WelcomeScreen from './screens/WelcomeScreen';
 import AssistanceRequestScreen from './screens/AssistanceRequestScreen';
+import TranslatorGenderScreen from './screens/TranslatorGenderScreen';
 import OfflineScreen from './screens/OfflineScreen';
 import { goToCallPage } from './callNavigation';
 import { isSupportOffline } from './demoScenario';
 
 /**
- * Flow in the widget: closed → welcome → request → (call page)
+ * Flow in the widget: closed → welcome (name) → request → translator (female / male / no preference) → (call page)
  *                     ↘ offline (support unavailable right now, demo scenario): only a message and Close
  *
  * "Start video call" takes the customer to the separate call page (/call), where waiting, the call,
@@ -23,6 +24,7 @@ export default function App() {
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<Step>('welcome');
   const [language, setLanguage] = useState<Language>('ar');
+  const [translatorGender, setTranslatorGender] = useState<TranslatorGender>('any');
 
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -68,10 +70,16 @@ export default function App() {
         return <WelcomeScreen t={t} onRequest={() => setStep('request')} />;
       case 'request':
         return (
-          <AssistanceRequestScreen
+          <AssistanceRequestScreen t={t} onBack={() => setStep('welcome')} onNext={() => setStep('translator')} />
+        );
+      case 'translator':
+        return (
+          <TranslatorGenderScreen
             t={t}
-            onBack={() => setStep('welcome')}
-            onStartCall={() => goToCallPage(language)}
+            value={translatorGender}
+            onChange={setTranslatorGender}
+            onBack={() => setStep('request')}
+            onStartCall={() => goToCallPage(language, translatorGender)}
           />
         );
     }

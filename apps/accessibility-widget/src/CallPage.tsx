@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Language } from './types';
 import { getDirection, translations } from './i18n';
-import { parseReturnUrl } from './callNavigation';
+import { parseReturnUrl, parseTranslatorGender } from './callNavigation';
 import { isAssistanceAvailable } from './demoScenario';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import VideoCallScreen from './screens/VideoCallScreen';
@@ -27,7 +27,9 @@ export default function CallPage() {
   const pageRef = useRef<HTMLDivElement>(null);
 
   const t = translations[language];
-  const returnUrl = parseReturnUrl(new URLSearchParams(window.location.search).get('returnUrl'));
+  const params = new URLSearchParams(window.location.search);
+  const returnUrl = parseReturnUrl(params.get('returnUrl'));
+  const translatorGender = parseTranslatorGender(params.get('translator'));
 
   function leave() {
     window.location.assign(returnUrl);
@@ -51,6 +53,7 @@ export default function CallPage() {
           <VideoCallScreen
             t={t}
             available={isAssistanceAvailable}
+            translatorGender={translatorGender}
             onEndCall={() => setStep('ended')}
             onLeave={leave}
             onUnavailable={() => setStep('unavailable')}

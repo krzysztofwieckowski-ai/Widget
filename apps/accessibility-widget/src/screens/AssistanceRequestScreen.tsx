@@ -3,22 +3,21 @@ import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 import { HeadsetIcon, TranslatorIcon, PlusIcon, VideoIcon } from '../components/icons';
 
-type Props = { t: Translation; onBack: () => void; onStartCall: () => void };
+type Props = { t: Translation; onBack: () => void; onNext: () => void };
 
 /**
  * Explains the fixed assistance model. Nothing here is selectable:
- * the partner and the translator always come together. "Start video call" takes the customer to the call page.
+ * the partner and the translator always come together. "Next" goes on to the translator choice.
  */
-export default function AssistanceRequestScreen({ t, onBack, onStartCall }: Props) {
+export default function AssistanceRequestScreen({ t, onBack, onNext }: Props) {
   return (
     <Screen
       title={t.requestTitle}
       actions={
         <>
           <BackButton label={t.back} onClick={onBack} />
-          <button type="button" className="button button--primary" onClick={onStartCall}>
-            <VideoIcon />
-            {t.startCall}
+          <button type="button" className="button button--primary" onClick={onNext}>
+            {t.next}
           </button>
         </>
       }

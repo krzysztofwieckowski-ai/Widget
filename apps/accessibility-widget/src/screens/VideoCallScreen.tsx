@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Translation } from '../i18n';
+import type { TranslatorGender } from '../types';
 import ParticipantTile, { type ParticipantState } from '../components/ParticipantTile';
 import CallControls from '../components/CallControls';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -9,6 +10,8 @@ type Props = {
   t: Translation;
   /** Demo scenario: false = nobody can be found, so the lobby ends in the "unavailable" screen. */
   available: boolean;
+  /** The translator the customer asked for in the widget; only changes the search message. */
+  translatorGender: TranslatorGender;
   onEndCall: () => void;
   /** The customer leaves before everyone joined: no call is started. */
   onLeave: () => void;
@@ -42,7 +45,7 @@ function formatDuration(totalSeconds: number) {
  * Lobby → call: the translator and the partner join one after the other (searching → connecting → connected).
  * The call only starts (timer running) once all three are present.
  */
-export default function VideoCallScreen({ t, available, onEndCall, onLeave, onUnavailable }: Props) {
+export default function VideoCallScreen({ t, available, translatorGender, onEndCall, onLeave, onUnavailable }: Props) {
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -90,9 +93,16 @@ export default function VideoCallScreen({ t, available, onEndCall, onLeave, onUn
   };
   const partnerFound = partnerState !== 'searching';
 
+  const searchingText =
+    translatorGender === 'female'
+      ? t.lobbySearchingFemale
+      : translatorGender === 'male'
+        ? t.lobbySearchingMale
+        : t.lobbySearching;
+
   const lobbyStatus =
     translatorState === 'searching'
-      ? t.lobbySearching
+      ? searchingText
       : translatorState === 'connecting'
         ? t.lobbyTranslatorConnecting
         : partnerState === 'searching'

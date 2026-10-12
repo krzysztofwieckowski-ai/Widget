@@ -5,15 +5,16 @@ Proof of concept of a **universal** accessibility assistance widget that any web
 **partner and a sign language translator together**. The widget contains no site-specific wording, so it is not tied to banking.
 There is no login, no backend and no real video. Everything is simulated in the frontend.
 
-The repository contains three **independent** React + TypeScript (Vite) apps:
+The repository contains four **independent** React + TypeScript (Vite) apps:
 
 | App | Location | URL |
 | --- | --- | --- |
 | Mock bank website in Arabic, RTL ("بنك الروضة", fictional) | `apps/bank-website` | http://localhost:3000 |
 | Accessibility assistance widget | `apps/accessibility-widget` | http://localhost:3001 |
 | Partner App: the consultant's side of the call, plus an Admin Panel (EN / Arabic RTL) | `apps/partner-app` | http://localhost:3002 |
+| Translator mobile app: the sign-language translator receives and joins the 3-way call on a phone (EN / Arabic RTL) | `apps/translator-app` | http://localhost:3003 |
 
-The bank website loads the widget in an `<iframe>` from `http://localhost:3001`. The Partner App is standalone and simulates incoming calls itself (see [apps/partner-app/README.md](apps/partner-app/README.md)). The apps share no code.
+The bank website loads the widget in an `<iframe>` from `http://localhost:3001`. The Partner App is standalone and simulates incoming calls itself (see [apps/partner-app/README.md](apps/partner-app/README.md)), and so is the Translator app, which simulates an incoming 3-way call (see [apps/translator-app/README.md](apps/translator-app/README.md)). The apps share no code.
 
 ## Requirements
 
@@ -33,14 +34,15 @@ Open http://localhost:3000. The round accessibility button (violet-to-cyan gradi
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start all three apps at the same time |
+| `npm run dev` | Start all four apps at the same time |
 | `npm run dev:bank` | Start only the bank website (port 3000) |
 | `npm run dev:widget` | Start only the widget (port 3001) |
 | `npm run dev:partner` | Start only the Partner App (port 3002) |
+| `npm run dev:translator` | Start only the Translator app (port 3003) |
 | `npm run build` | Type-check and build all apps |
 | `npm run typecheck` | Type-check all apps |
 
-Both ports are fixed (`strictPort`). If a port is busy, Vite stops with an error instead of picking another port.
+All ports are fixed (`strictPort`). If a port is busy, Vite stops with an error instead of picking another port.
 
 ## Deploying to S3
 
@@ -146,7 +148,8 @@ accessibility-assistance-poc/
             ├── components/         # Launcher, WidgetPanel, LanguageSwitcher, Screen,
             │                       # ParticipantTile, CallControls, buttons, icons
             └── screens/            # one component per flow step
-    └── partner-app/                # Partner / employee portal (port 3002), see its README
+    ├── partner-app/                # Partner / employee portal (port 3002), see its README
+    └── translator-app/             # Translator mobile app (port 3003), see its README
 ```
 
 ## Visual design

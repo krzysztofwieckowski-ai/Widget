@@ -42,6 +42,23 @@ Open http://localhost:3000. The round accessibility button (violet-to-cyan gradi
 
 Both ports are fixed (`strictPort`). If a port is busy, Vite stops with an error instead of picking another port.
 
+## Deploying to S3
+
+The bank website and the widget are deployed together to one S3 bucket (static website hosting):
+
+| Path | App |
+| --- | --- |
+| `/` | bank website |
+| `/widget/` | accessibility widget (loaded by the bank page in the iframe) |
+| `/widget/call/` | the widget's video call page (a copy of the widget's `index.html`, because S3 has no SPA fallback) |
+
+```bash
+npm run build:s3   # builds both apps into dist-s3/
+```
+
+Upload the **contents** of `dist-s3/` to the root of the bucket. The bucket URL is set in `scripts/build-s3.sh`
+(override with `S3_ORIGIN=http://... npm run build:s3`).
+
 ## Customer journey
 
 ```

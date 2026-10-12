@@ -11,6 +11,7 @@
     "dev:widget": "npm run dev -w accessibility-widget",
     "dev:partner": "npm run dev -w partner-app",
     "build": "npm run build --workspaces",
+    "build:s3": "bash scripts/build-s3.sh",
     "typecheck": "npm run typecheck --workspaces"
   },
   "devDependencies": {

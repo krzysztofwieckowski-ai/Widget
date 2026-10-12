@@ -1,5 +1,6 @@
 /**
- * Link between the widget and the separate call page (/call).
+ * Link between the widget and the separate call page (/call/, under the widget's base path,
+ * e.g. /widget/call/ when the widget is deployed to /widget/).
  *
  * The call does not happen inside the widget. "Start video call" navigates the
  * customer to the call page, which is served by the widget app itself.
@@ -11,11 +12,11 @@
 import type { Language } from './types';
 import { isEmbedded } from './hostBridge';
 
-export const CALL_PAGE_PATH = '/call';
+export const CALL_PAGE_PATH = `${import.meta.env.BASE_URL}call/`;
 
 /** The page that embeds the widget (the iframe's referrer), or this page when opened directly. */
 function getReturnUrl(): string {
-  if (!isEmbedded) return window.location.origin + '/';
+  if (!isEmbedded) return window.location.origin + import.meta.env.BASE_URL;
   return document.referrer || window.location.origin + '/';
 }
 

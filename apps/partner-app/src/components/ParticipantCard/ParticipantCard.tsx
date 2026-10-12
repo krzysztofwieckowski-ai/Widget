@@ -7,6 +7,8 @@ type ParticipantCardProps = {
   name: string;
   role?: string;
   avatar: ReactNode;
+  /** Caption under the icon: USER / PARTNER / TRANSLATOR. */
+  roleLabel: string;
   variant: 'pwd' | 'partner' | 'translator';
   state: ParticipantState;
   stateLabel: string;
@@ -17,14 +19,15 @@ type ParticipantCardProps = {
 };
 
 /**
- * A fake video tile, same structure as the PWD widget's ParticipantTile:
- * gradient "video" background, round avatar, name label in the bottom corner.
+ * A mock video tile, same structure as the PWD widget's ParticipantTile:
+ * gradient background, round role icon with a caption (USER / PARTNER / TRANSLATOR), name label in the bottom corner.
  * Adds a connection state chip (icon + text) for the partner view.
  */
 export default function ParticipantCard({
   name,
   role,
   avatar,
+  roleLabel,
   variant,
   state,
   stateLabel,
@@ -59,7 +62,10 @@ export default function ParticipantCard({
         </span>
       )}
 
-      <div className="tile-avatar">{avatar}</div>
+      <div className="tile-identity">
+        <div className="tile-avatar">{avatar}</div>
+        <span className="tile-role-caption">{roleLabel}</span>
+      </div>
 
       <span className="tile-name">
         {muted && (

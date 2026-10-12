@@ -29,6 +29,11 @@ const en = {
   unavailableNote: 'No call was started.',
   tryAgain: 'Try again',
 
+  offlineTitle: 'Support is currently unavailable',
+  offlineDescription:
+    'Our partners and sign language translators are not available at the moment, so a video call cannot be started. Please come back later.',
+  offlineNote: 'You do not need to do anything now.',
+
   callTitle: 'Assistance call',
   callParticipants: '3 participants',
   callSharedNote: 'You, the partner and the translator',
@@ -97,6 +102,11 @@ const ar: Translation = {
     'لم نتمكن من إيجاد شريك ومترجم متاحين لك في الوقت الحالي. يرجى المحاولة مرة أخرى بعد بضع دقائق.',
   unavailableNote: 'لم تبدأ أي مكالمة.',
   tryAgain: 'حاول مرة أخرى',
+
+  offlineTitle: 'الدعم غير متاح حالياً',
+  offlineDescription:
+    'الشركاء ومترجمو لغة الإشارة غير متاحين في الوقت الحالي، لذلك لا يمكن بدء مكالمة فيديو. يرجى العودة لاحقاً.',
+  offlineNote: 'لا تحتاج إلى القيام بأي شيء الآن.',
 
   callTitle: 'مكالمة المساعدة',
   callParticipants: '3 مشاركين',

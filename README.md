@@ -83,6 +83,14 @@ Closing the widget mid-flow (the × button or `Esc`) keeps your place, so reopen
 
 The call does not happen inside the widget: *Start video call* navigates the whole browser tab (not only the iframe) to `http://localhost:3001/call`. The page gets three query parameters: `lang` (`ar` / `en`), `returnUrl` (where to go when the call is cancelled or finished; only `http(s)` URLs are accepted) and `scenario` (the demo switch below, forwarded as is). The call page can also be opened directly: http://localhost:3001/call?lang=en
 
+### Scenario: support is currently unavailable
+
+Open **http://localhost:3000/?scenario=offline** (or http://localhost:3001/?scenario=offline for the widget alone).
+The widget knows from the start that nobody can help right now. When it opens it shows only
+*"Support is currently unavailable"* / *"الدعم غير متاح حالياً"*, with a short explanation and a *Close* button.
+It does not ask for a name and there is no way to request a call. The language switch still works.
+This is a frontend simulation only, like the scenario below.
+
 ### Scenario: no partner or translator available
 
 Open **http://localhost:3000/?scenario=unavailable** (or http://localhost:3001/?scenario=unavailable for the widget alone).

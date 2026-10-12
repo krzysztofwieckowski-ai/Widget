@@ -6,10 +6,13 @@ import Launcher from './components/Launcher';
 import WidgetPanel from './components/WidgetPanel';
 import WelcomeScreen from './screens/WelcomeScreen';
 import AssistanceRequestScreen from './screens/AssistanceRequestScreen';
+import OfflineScreen from './screens/OfflineScreen';
 import { goToCallPage } from './callNavigation';
+import { isSupportOffline } from './demoScenario';
 
 /**
  * Flow in the widget: closed → welcome → request → (call page)
+ *                     ↘ offline (support unavailable right now, demo scenario): only a message and Close
  *
  * "Start video call" takes the customer to the separate call page (/call), where waiting, the call,
  * the rating and the "unavailable" demo scenario happen. The panel stays mounted while closed (just hidden),
@@ -59,6 +62,7 @@ export default function App() {
   }
 
   function renderStep() {
+    if (isSupportOffline) return <OfflineScreen t={t} onClose={closeWidget} />;
     switch (step) {
       case 'welcome':
         return <WelcomeScreen t={t} onRequest={() => setStep('request')} />;

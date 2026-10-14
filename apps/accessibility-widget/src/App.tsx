@@ -5,14 +5,13 @@ import { isEmbedded, notifyHost } from './hostBridge';
 import Launcher from './components/Launcher';
 import WidgetPanel from './components/WidgetPanel';
 import WelcomeScreen from './screens/WelcomeScreen';
-import AssistanceRequestScreen from './screens/AssistanceRequestScreen';
 import TranslatorGenderScreen from './screens/TranslatorGenderScreen';
 import OfflineScreen from './screens/OfflineScreen';
 import { goToCallPage } from './callNavigation';
 import { isSupportOffline } from './demoScenario';
 
 /**
- * Flow in the widget: closed → welcome (name) → request → translator (female / male / no preference) → (call page)
+ * Flow in the widget: closed → welcome (how it works + name) → translator (female / male / no preference) → (call page)
  *                     ↘ offline (support unavailable right now, demo scenario): only a message and Close
  *
  * "Start video call" takes the customer to the separate call page (/call), where waiting, the call,
@@ -25,6 +24,8 @@ export default function App() {
   const [step, setStep] = useState<Step>('welcome');
   const [language, setLanguage] = useState<Language>('ar');
   const [translatorGender, setTranslatorGender] = useState<TranslatorGender>('any');
+  // Kept here, so it is still filled in after going back from the translator step.
+  const [userName, setUserName] = useState('');
 
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -67,10 +68,8 @@ export default function App() {
     if (isSupportOffline) return <OfflineScreen t={t} onClose={closeWidget} />;
     switch (step) {
       case 'welcome':
-        return <WelcomeScreen t={t} onRequest={() => setStep('request')} />;
-      case 'request':
         return (
-          <AssistanceRequestScreen t={t} onBack={() => setStep('welcome')} onNext={() => setStep('translator')} />
+          <WelcomeScreen t={t} name={userName} onNameChange={setUserName} onNext={() => setStep('translator')} />
         );
       case 'translator':
         return (
@@ -78,7 +77,7 @@ export default function App() {
             t={t}
             value={translatorGender}
             onChange={setTranslatorGender}
-            onBack={() => setStep('request')}
+            onBack={() => setStep('welcome')}
             onStartCall={() => goToCallPage(language, translatorGender)}
           />
         );

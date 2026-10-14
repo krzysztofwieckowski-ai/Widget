@@ -464,6 +464,10 @@ button {
   align-items: stretch;
 }
 
+/* First screen holds the explanation and the name field: a bit tighter so it fits the compact panel. */
+.screen--welcome .screen-content { padding-top: 18px; gap: 10px; }
+.screen--welcome .person-card { padding-block: 10px; }
+
 .person-card {
   display: flex;
   align-items: center;
@@ -514,18 +518,6 @@ button {
   box-shadow: 0 0 0 3px var(--bg);
 }
 
-.info-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.03);
-  color: var(--text);
-}
-
-.info-row .icon { color: var(--brand-text); }
 
 /* =========================================================
    Waiting

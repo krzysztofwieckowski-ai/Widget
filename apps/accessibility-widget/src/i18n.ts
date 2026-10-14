@@ -7,20 +7,15 @@ const en = {
   back: 'Back',
 
   welcomeTitle: 'Do you need assistance?',
-  welcomeDescription: 'We can help you connect with a partner and a sign language translator.',
   nameLabel: 'Your name',
   nameError: 'Please enter your name.',
-  welcomeButton: 'Request assistance',
 
-  requestTitle: 'How the assistance works',
   requestDescription: 'One request connects you with both of these people in the same video call:',
   partner: 'Partner',
   partnerName: 'Khalid Al-Harbi',
   partnerDescription: 'A representative who helps you with your request.',
   translator: 'Translator',
   translatorDescription: 'Helps you communicate with the partner.',
-  communicationMethod: 'Communication method',
-  videoCall: 'Video call',
   startCall: 'Start video call',
   next: 'Next',
 
@@ -94,20 +89,15 @@ const ar: Translation = {
   back: 'رجوع',
 
   welcomeTitle: 'هل تحتاج إلى مساعدة؟',
-  welcomeDescription: 'يمكننا مساعدتك في التواصل مع الشريك ومترجم لغة الإشارة.',
   nameLabel: 'اسمك',
   nameError: 'يرجى إدخال اسمك.',
-  welcomeButton: 'طلب المساعدة',
 
-  requestTitle: 'كيف تعمل المساعدة',
   requestDescription: 'طلب واحد يوصلك بالشخصين التاليين في مكالمة فيديو واحدة:',
   partner: 'الشريك',
   partnerName: 'خالد الحربي',
   partnerDescription: 'ممثل يساعدك في طلبك.',
   translator: 'المترجم',
   translatorDescription: 'يساعدك على التواصل مع الشريك.',
-  communicationMethod: 'طريقة التواصل',
-  videoCall: 'مكالمة فيديو',
   startCall: 'بدء مكالمة الفيديو',
   next: 'التالي',
 

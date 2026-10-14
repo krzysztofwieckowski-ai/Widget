@@ -1,44 +1,48 @@
 /* =========================================================
-   Design tokens — the same dark, Takamol-inspired theme as the Partner App
-   (apps/partner-app): navy background, dark cards, violet brand colour,
-   violet → indigo → cyan gradient, pill buttons, cyan focus ring.
-   Contrast: every text colour is ≥ 4.5:1 on --bg and --surface; the brand
-   violet is only used for fills/borders, --brand-text for text.
+   Design tokens — the light, warm Mowaamah theme: cream page, white and pastel
+   cards (yellow, lavender, mint), primary green actions, a dark-green header and
+   launcher (echoing the Mowaamah welcome screen), graphite headings and dark buttons.
+   Contrast: every text colour is ≥ 4.5:1 on --bg and --surface; --border-strong
+   (input and control outlines) is ≥ 3:1. The pastels are fills only, with dark text.
    ========================================================= */
 :root {
-  --bg: #070713;
-  --surface: #14141a;
-  --surface-raised: #1c1c26;
-  --border: #313131;
-  --border-strong: #6b6b78;
+  --bg: #fffef2;               /* cream page */
+  --surface: #ffffff;
+  --surface-subtle: #f9fafb;
+  --border: #e4e2d6;           /* soft warm grey, decorative */
+  --border-strong: #8a8f98;    /* 3.2:1 on cream and white */
 
-  --brand: #5a5cff;            /* white text on it: 4.8:1 */
-  --brand-hover: #4336f5;
-  --brand-text: #9d9eff;
-  --brand-soft: rgb(90 92 255 / 0.18);
-  --cyan: #15d3ff;
-  --cyan-text: #7fe3ff;
-  --gradient: linear-gradient(120deg, #a082fb 0%, #5a5cff 50%, #15d3ff 100%);
+  --hero: #092a1e;             /* dark green: header, launcher, video stage */
+  --brand: #1c8354;            /* primary green; white text on it: 4.75:1 */
+  --brand-hover: #166b45;
+  --brand-soft: #e8f6ee;       /* selected-card fill */
+  --graphite: #1f2a37;         /* headings, dark buttons, video tiles */
 
-  --success: #20d400;
-  --success-text: #7be86d;
-  --warning: #f69b31;
-  --warning-text: #f8b468;
-  --danger: #e0242b;           /* white text on it: 4.6:1 */
-  --danger-hover: #c41a20;
-  --danger-text: #ff9b9b;
-  --focus: #15d3ff;
+  --yellow: #fcf3bd;
+  --lavender: #e1cce8;
+  --lavender-soft: #f2e9f5;
+  --mint: #b8eacb;
+  --plum: #503b5d;             /* accent text */
 
-  --text: #ffffff;
-  --text-muted: #a6a6b3;
+  --success-text: #166b45;
+  --star: #a86a00;             /* filled rating star: 4.4:1 on white */
+  --danger: #c62828;           /* white text on it: 5.6:1 */
+  --danger-hover: #a91f1f;
+  --focus: #503b5d;            /* on light surfaces; dark areas switch it to white */
+  --focus-on-dark: #ffffff;
+  --text-on-dark-muted: #c8d0d9; /* 9.9:1 on --hero */
+
+  --text: #3b444e;
+  --text-strong: #1f2a37;
+  --text-muted: #5b6470;       /* 5.9:1 on cream */
 
   --radius-sm: 12px;
   --radius: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  /* The document stays "light" so the iframe canvas remains transparent around the
-     round launcher; only the panel switches to the dark scheme (see .panel). */
+  /* "light" keeps the iframe canvas transparent around the round launcher, and
+     matches the light panel. */
   color-scheme: light;
   font-family: 'FrutigerLTArabic', 'Frutiger', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic',
     'Geeza Pro', Tahoma, sans-serif;
@@ -113,7 +117,7 @@ button {
   position: fixed;
   right: 24px;
   bottom: 24px;
-  box-shadow: 0 16px 40px rgb(7 7 19 / 0.45);
+  box-shadow: 0 16px 40px rgb(9 42 30 / 0.3);
 }
 
 .widget--standalone .launcher {
@@ -138,7 +142,7 @@ button {
 }
 
 /* =========================================================
-   Launcher — gradient circle, like the Partner App brand mark
+   Launcher — dark-green circle with a white icon
    ========================================================= */
 .launcher {
   display: flex;
@@ -147,17 +151,17 @@ button {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--gradient);
+  background: var(--hero);
   color: #fff;
-  transition: filter 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
-.launcher:hover { filter: brightness(1.12); }
+.launcher:hover { background: var(--brand); }
 
 /* Inset ring so it is not clipped by the round iframe edge. */
 .launcher:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 3px var(--focus), inset 0 0 0 5px var(--bg);
+  box-shadow: inset 0 0 0 3px var(--focus-on-dark), inset 0 0 0 5px var(--hero);
 }
 
 .launcher-icon {
@@ -169,13 +173,10 @@ button {
    Panel frame
    ========================================================= */
 .panel {
-  color-scheme: dark;
+  color-scheme: light;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(26rem 18rem at 0% 0%, rgb(90 92 255 / 0.28), transparent 65%),
-    radial-gradient(22rem 16rem at 100% 0%, rgb(21 211 255 / 0.12), transparent 65%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   animation: panel-in 0.2s ease-out;
 }
@@ -185,7 +186,7 @@ button {
   to { opacity: 1; transform: none; }
 }
 
-/* Glass header with a thin brand-gradient line underneath. */
+/* Dark-green header (white text) with a thin primary-green line underneath. */
 .panel-header {
   position: relative;
   display: flex;
@@ -193,9 +194,9 @@ button {
   gap: 4px;
   padding-block: 10px;
   padding-inline: 18px 8px;
-  background: rgb(30 30 48 / 0.6);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--hero);
+  color: #fff;
+  --focus: var(--focus-on-dark);
 }
 
 .panel-header::after {
@@ -203,9 +204,8 @@ button {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 2px;
-  background: var(--gradient);
-  opacity: 0.85;
+  height: 3px;
+  background: var(--brand);
 }
 
 .panel-title {
@@ -242,16 +242,16 @@ button {
   min-height: 36px;
   padding: 2px 14px;
   margin-inline-end: 4px;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(255 255 255 / 0.45);
   border-radius: var(--radius-pill);
-  background: rgb(237 243 255 / 0.06);
+  background: rgb(255 255 255 / 0.06);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.language-toggle:hover { background: rgb(237 243 255 / 0.14); }
+.language-toggle:hover { background: rgb(255 255 255 / 0.14); }
 
 /* Arabic script reads smaller at the same size. */
 .language-toggle:lang(ar) { font-size: 0.95rem; }
@@ -281,14 +281,13 @@ button {
   height: 64px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: var(--gradient);
-  color: #fff;
+  background: var(--mint);
+  color: var(--hero);
 }
 
 .screen-icon--warning {
-  background: rgb(246 155 49 / 0.16);
-  color: var(--warning-text);
-  box-shadow: inset 0 0 0 2px rgb(246 155 49 / 0.45);
+  background: var(--yellow);
+  color: var(--graphite);
 }
 
 .screen-icon .icon { width: 34px; height: 34px; }
@@ -297,6 +296,7 @@ button {
   font-size: 1.45rem;
   line-height: 1.25;
   font-weight: 700;
+  color: var(--text-strong);
 }
 
 .screen-text {
@@ -313,7 +313,7 @@ button {
   display: flex;
   gap: 10px;
   padding: 12px 20px 20px;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
+  border-top: 1px solid var(--border);
   position: sticky;
   bottom: 0;
   background: var(--bg);
@@ -334,7 +334,7 @@ button {
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 
-.field label { font-size: 0.9rem; font-weight: 700; }
+.field label { font-size: 0.9rem; font-weight: 700; color: var(--text-strong); }
 
 .field input {
   font: inherit;
@@ -343,12 +343,12 @@ button {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--text);
+  color: var(--text-strong);
 }
 
-.field input[aria-invalid='true'] { border-color: var(--danger-text); border-width: 2px; }
+.field input[aria-invalid='true'] { border-color: var(--danger); border-width: 2px; }
 
-.field-error { color: var(--danger-text); font-size: 0.9rem; font-weight: 600; }
+.field-error { color: var(--danger); font-size: 0.9rem; font-weight: 600; }
 
 /* "Optional" badge + note above an optional choice. */
 .optional-note {
@@ -362,15 +362,16 @@ button {
 .optional-badge {
   flex: none;
   padding: 1px 10px;
-  border: 1px solid var(--cyan);
+  border: 1px solid var(--lavender);
   border-radius: var(--radius-pill);
-  color: var(--cyan-text);
+  background: var(--lavender-soft);
+  color: var(--plum);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.5;
 }
 
-/* Translator choice: native radio buttons in large cards. The selected card gets the brand border. */
+/* Translator choice: native radio buttons in large cards. The selected card gets a green border and soft-green fill. */
 .choice-list {
   display: flex;
   flex-direction: column;
@@ -416,11 +417,11 @@ button {
 .choice input:focus-visible { outline: none; }
 
 .choice-text { display: flex; flex-direction: column; gap: 2px; }
-.choice-label { font-weight: 700; }
+.choice-label { font-weight: 700; color: var(--text-strong); }
 .choice-hint { color: var(--text-muted); font-size: 0.85rem; }
 
 /* =========================================================
-   Buttons — pill shaped, as in the Partner App
+   Buttons — pill shaped: green primary, graphite-outlined secondary
    ========================================================= */
 .button {
   display: inline-flex;
@@ -446,12 +447,12 @@ button {
 .button--primary:hover { background: var(--brand-hover); }
 
 .button--secondary {
-  background: transparent;
-  border-color: var(--brand);
-  color: var(--brand-text);
+  background: var(--surface);
+  border-color: var(--graphite);
+  color: var(--graphite);
 }
 
-.button--secondary:hover { background: var(--brand-soft); color: #fff; }
+.button--secondary:hover { background: var(--graphite); color: #fff; }
 
 .button--full { width: 100%; }
 
@@ -474,7 +475,7 @@ button {
   background: var(--surface);
 }
 
-.person-name { display: block; }
+.person-name { display: block; font-weight: 700; color: var(--text-strong); }
 
 .person-description {
   display: block;
@@ -492,9 +493,9 @@ button {
   border-radius: 50%;
 }
 
-/* Same role colours as the call tiles: partner violet, translator cyan. */
-.person-icon--partner { background: var(--brand-soft); color: var(--brand-text); }
-.person-icon--translator { background: rgb(21 211 255 / 0.14); color: var(--cyan-text); }
+/* Pastel role colours: partner lavender, translator mint. */
+.person-icon--partner { background: var(--lavender); color: var(--plum); }
+.person-icon--translator { background: var(--mint); color: var(--hero); }
 
 .people-plus {
   display: flex;
@@ -510,7 +511,7 @@ button {
   height: 28px;
   padding: 5px;
   border-radius: 50%;
-  background: var(--gradient);
+  background: var(--brand);
   box-shadow: 0 0 0 3px var(--bg);
 }
 
@@ -519,25 +520,25 @@ button {
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--lavender);
   border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.03);
-  color: var(--text);
+  background: var(--lavender-soft);
+  color: var(--text-strong);
 }
 
-.info-row .icon { color: var(--brand-text); }
+.info-row .icon { color: var(--plum); }
 
 /* =========================================================
    Waiting
    ========================================================= */
-/* The waiting screen shows the spinner inside .screen-icon: drop the gradient circle there. */
+/* The waiting screen shows the spinner inside .screen-icon: drop the circle fill there. */
 .screen-icon:has(.spinner) { background: transparent; }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid rgb(90 92 255 / 0.25);
-  border-top-color: var(--cyan);
+  border: 4px solid rgb(28 131 84 / 0.2);
+  border-top-color: var(--brand);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -575,22 +576,23 @@ button {
   margin-top: 16px;
   padding-inline: 40px;
   font-size: 1.25rem;
-  box-shadow: 0 4px 16px rgb(90 92 255 / 0.45);
+  box-shadow: 0 4px 16px rgb(28 131 84 / 0.35);
 }
 
 /* =========================================================
    Mock video call
-   Same layout and look as the Translator app's call screen: navy video stage, the main person
-   fills it, the other two are small tiles in the bottom corners. Uniform navy tiles with a role icon
-   and caption (no photos), a state chip on every tile, a lobby card and a green "started" banner.
+   Same layout as the Translator app's call screen: dark-green video stage, the main person
+   fills it, the other two are small tiles in the bottom corners. Uniform graphite tiles with a role
+   icon and caption (no photos), a state chip on every tile, a lobby card and a green "started" banner.
    ========================================================= */
 .call {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #0b1220;
+  background: var(--hero);
   color: #fff;
+  --focus: var(--focus-on-dark);
 }
 
 .call-header {
@@ -603,7 +605,7 @@ button {
 
 .call-title { font-size: 1.0625rem; font-weight: 700; }
 
-.call-subtitle { color: #b9c3d3; font-size: 0.8125rem; }
+.call-subtitle { color: var(--text-on-dark-muted); font-size: 0.8125rem; }
 
 /* "Not started" before everyone joined, then the call duration on green. */
 .call-pill {
@@ -616,7 +618,7 @@ button {
   white-space: nowrap;
 }
 
-.call-pill--live { background: #1c8556; }
+.call-pill--live { background: var(--brand); }
 
 .stage {
   position: relative;
@@ -638,7 +640,7 @@ button {
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 18px;
-  background: linear-gradient(160deg, #1d2b4a, #111a30);
+  background: linear-gradient(160deg, #2b3848, var(--graphite));
 }
 
 .tile--main { inset: 0; }
@@ -657,8 +659,8 @@ button {
 .tile--start { inset-inline-start: 12px; }
 .tile--end { inset-inline-end: 12px; }
 
-.tile--pending { background: linear-gradient(160deg, #19243f, #0e1526); }
-.tile--camera-off { background: #0b1220; }
+.tile--pending { background: linear-gradient(160deg, #232f3d, #17202b); }
+.tile--camera-off { background: #121a23; }
 
 .tile-identity {
   display: flex;
@@ -710,7 +712,7 @@ button {
   max-width: calc(100% - 16px);
   padding: 3px 8px;
   border-radius: var(--radius-pill);
-  background: rgb(8 12 22 / 0.78);
+  background: rgb(9 20 16 / 0.8);
   font-size: 0.6875rem;
   font-weight: 600;
 }
@@ -718,7 +720,7 @@ button {
 .tile-state .icon,
 .tile-camera-off .icon { width: 14px; height: 14px; }
 
-.tile-state--connected { color: #7be0ae; }
+.tile-state--connected { color: var(--mint); }
 
 .tile-camera-off { top: auto; bottom: 44px; }
 .tile--main .tile-camera-off { bottom: 56px; }
@@ -743,7 +745,7 @@ button {
   min-width: 0;
   padding: 4px 8px;
   border-radius: 10px;
-  background: rgb(8 12 22 / 0.78);
+  background: rgb(9 20 16 / 0.8);
 }
 
 /* The main tile's name sits at the top: the bottom is covered by the two corner tiles. */
@@ -769,7 +771,7 @@ button {
 .tile-muted .icon { width: 14px; height: 14px; }
 
 /* Corner tiles are too small for the "camera off" chip: the icon sits in the name bar, next to "muted". */
-.tile-video-off { display: inline-flex; color: #cdd6e4; }
+.tile-video-off { display: inline-flex; color: var(--text-on-dark-muted); }
 .tile-video-off .icon { width: 14px; height: 14px; }
 
 /* Lobby card over the main tile, until everyone has joined. */
@@ -785,14 +787,14 @@ button {
   padding: 18px 16px;
   border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 18px;
-  background: rgb(8 12 22 / 0.96);
+  background: rgb(9 42 30 / 0.96);
   text-align: center;
   transform: translateY(-50%);
 }
 
 .call-overlay-title { margin-top: 4px; font-size: 1rem; font-weight: 700; }
-.call-overlay-text { color: #cdd6e4; font-size: 0.8125rem; }
-.call-overlay-text--hint { color: #7be0ae; }
+.call-overlay-text { color: var(--text-on-dark-muted); font-size: 0.8125rem; }
+.call-overlay-text--hint { color: var(--mint); }
 
 /* Short confirmation at the top of the stage once the call has started. */
 .call-banner {
@@ -802,7 +804,7 @@ button {
   z-index: 5;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #1c8556;
+  background: var(--brand);
   font-size: 0.875rem;
   font-weight: 600;
   text-align: center;
@@ -849,15 +851,15 @@ button {
 /* Pressed (muted / camera off): inverted colours + slashed icon. */
 .control-button[aria-pressed='true'] {
   background: #fff;
-  color: #101c3a;
+  color: var(--graphite);
 }
 
 .control-button--end {
-  background: #c62828;
-  border-color: #c62828;
+  background: var(--danger);
+  border-color: var(--danger);
 }
 
-.control-button--end:hover { background: #a91f1f; }
+.control-button--end:hover { background: var(--danger-hover); }
 
 .control-label { font-size: 0.75rem; font-weight: 600; }
 
@@ -939,6 +941,7 @@ button {
 .rating-legend {
   padding: 0 6px;
   font-weight: 700;
+  color: var(--text-strong);
 }
 
 .rating-stars {
@@ -954,11 +957,11 @@ button {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-sm);
-  color: #8b8b96;            /* outline star: ≥ 4.5:1 on the dark card */
+  color: var(--border-strong); /* outline star: ≥ 3:1 on the white card */
   cursor: pointer;
 }
 
-.rating-star.is-filled { color: var(--warning); }
+.rating-star.is-filled { color: var(--star); }
 
 .rating-star:has(input:focus-visible) {
   outline: 3px solid var(--focus);
@@ -979,20 +982,21 @@ button {
 }
 
 /* =========================================================
-   Confirmation dialog: same shape as in the Translator app, in the call's navy colours
+   Confirmation dialog: same shape as in the Translator app, as a light card
    ========================================================= */
 .dialog {
+  --focus: var(--plum);       /* the dialog may sit inside the dark call area */
   width: min(340px, calc(100vw - 32px));
   padding: 20px;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  border: 1px solid var(--border);
   border-radius: 20px;
-  background: linear-gradient(160deg, #1d2b4a, #111a30);
-  color: #fff;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: 0 24px 60px rgb(9 42 30 / 0.35);
 }
 
 .dialog::backdrop {
-  background: rgb(8 12 22 / 0.6);
+  background: rgb(9 42 30 / 0.6);
 }
 
 .dialog-title {
@@ -1004,7 +1008,7 @@ button {
 
 .dialog-text {
   margin: 0 0 18px;
-  color: #cdd6e4;
+  color: var(--text);
   font-size: 0.9375rem;
 }
 
@@ -1025,20 +1029,22 @@ button {
 }
 
 .dialog-button--cancel {
-  background: rgb(255 255 255 / 0.1);
-  border-color: rgb(255 255 255 / 0.22);
-  color: #fff;
+  border: 2px solid var(--graphite);
+  background: var(--surface);
+  color: var(--graphite);
 }
 
 .dialog-button--cancel:hover {
-  background: rgb(255 255 255 / 0.16);
+  background: var(--surface-subtle);
 }
 
 .dialog-button--confirm {
-  background: #c62828;
+  border: 2px solid var(--danger);
+  background: var(--danger);
   color: #fff;
 }
 
 .dialog-button--confirm:hover {
-  background: #a91f1f;
+  background: var(--danger-hover);
+  border-color: var(--danger-hover);
 }

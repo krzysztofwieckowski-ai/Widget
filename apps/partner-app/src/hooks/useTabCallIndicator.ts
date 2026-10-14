@@ -2,13 +2,12 @@ import { useEffect } from 'react';
 
 const BLINK_MS = 1000;
 
-/** Brand-gradient circle with a phone; `withDot` adds a green "ringing" dot in the corner. */
+/** Brand-green circle with a phone; `withDot` adds a green "ringing" dot in the corner. */
 function callFavicon(withDot: boolean) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a082fb"/><stop offset=".5" stop-color="#5a5cff"/><stop offset="1" stop-color="#15d3ff"/></linearGradient></defs>
-<circle cx="16" cy="16" r="15" fill="url(#g)"/>
+<circle cx="16" cy="16" r="15" fill="#1c8354"/>
 <path d="M11 9h3l1.5 4-2 1.5a9 9 0 0 0 4 4l1.5-2 4 1.5v3a2 2 0 0 1-2 2A13 13 0 0 1 9 11a2 2 0 0 1 2-2z" fill="#fff"/>
-${withDot ? '<circle cx="25" cy="7" r="6" fill="#20d400" stroke="#070713" stroke-width="2"/>' : ''}
+${withDot ? '<circle cx="25" cy="7" r="6" fill="#4fd08a" stroke="#092a1e" stroke-width="2"/>' : ''}
 </svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

@@ -29,6 +29,12 @@ const en = {
   unavailableNote: 'No call was started.',
   tryAgain: 'Try again',
 
+  outsideHoursTitle: 'The partner is not available right now',
+  outsideHoursDescription:
+    'Assistance is available only during the partner’s working hours. Please come back then to request assistance.',
+  workingHoursLabel: 'Working hours',
+  timeZoneNote: 'Riyadh time (GMT+3)',
+
   callTitle: 'Assistance call',
   callConnected: 'Connected',
   callParticipants: '3 participants',
@@ -99,6 +105,12 @@ const ar: Translation = {
     'لم نتمكن من إيجاد شريك ومترجم متاحين لك في الوقت الحالي. يرجى المحاولة مرة أخرى بعد بضع دقائق.',
   unavailableNote: 'لم تبدأ أي مكالمة.',
   tryAgain: 'حاول مرة أخرى',
+
+  outsideHoursTitle: 'الشريك غير متاح حالياً',
+  outsideHoursDescription:
+    'المساعدة متاحة فقط خلال ساعات عمل الشريك. يرجى العودة خلال هذه الأوقات لطلب المساعدة.',
+  workingHoursLabel: 'ساعات العمل',
+  timeZoneNote: 'بتوقيت الرياض (GMT+3)',
 
   callTitle: 'مكالمة المساعدة',
   callConnected: 'متصل',

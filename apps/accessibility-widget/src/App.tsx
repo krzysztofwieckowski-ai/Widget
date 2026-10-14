@@ -6,10 +6,13 @@ import Launcher from './components/Launcher';
 import WidgetPanel from './components/WidgetPanel';
 import WelcomeScreen from './screens/WelcomeScreen';
 import AssistanceRequestScreen from './screens/AssistanceRequestScreen';
+import OutsideHoursScreen from './screens/OutsideHoursScreen';
+import { isOutsideWorkingHours } from './demoScenario';
 import { goToCallPage } from './callNavigation';
 
 /**
  * Flow in the widget: closed → welcome → request → (call page)
+ *                      closed → outside working hours (instead of welcome, see workingHours.ts)
  *
  * "Start video call" takes the customer to the separate call page (/call), where waiting, the call,
  * the rating and the "unavailable" demo scenario happen. The panel stays mounted while closed (just hidden),
@@ -59,6 +62,11 @@ export default function App() {
   }
 
   function renderStep() {
+    // Outside the partner's working hours there is nothing to request: just say when assistance is available.
+    if (isOutsideWorkingHours) {
+      return <OutsideHoursScreen t={t} language={language} onClose={closeWidget} />;
+    }
+
     switch (step) {
       case 'welcome':
         return <WelcomeScreen t={t} onRequest={() => setStep('request')} />;

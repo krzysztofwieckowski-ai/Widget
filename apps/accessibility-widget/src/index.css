@@ -458,6 +458,27 @@ button {
 
 .info-row .icon { color: var(--brand-text); }
 
+/* Outside working hours: a list of info rows (days, time) with a small muted label above each value. */
+.hours-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info-row-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 /* =========================================================
    Waiting
    ========================================================= */

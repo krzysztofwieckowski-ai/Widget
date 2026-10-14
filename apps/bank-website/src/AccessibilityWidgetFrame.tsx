@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { WIDGET_URL } from './config';
 
-// Demo only: forward ?scenario=... (e.g. "unavailable") from this page's URL to the widget.
+// Demo only: forward ?scenario=... (e.g. "unavailable", "outside-hours") from this page's URL to the widget.
 function getWidgetSrc() {
   const src = new URL(WIDGET_URL);
   const scenario = new URLSearchParams(window.location.search).get('scenario');

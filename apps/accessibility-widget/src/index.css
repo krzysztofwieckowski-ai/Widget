@@ -459,6 +459,41 @@ button {
 /* =========================================================
    Assistance request: the two people + communication method
    ========================================================= */
+/* Info rows (e.g. working hours on the "outside working hours" screen). */
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--lavender);
+  border-radius: var(--radius);
+  background: var(--lavender-soft);
+  color: var(--text-strong);
+}
+
+.info-row .icon { color: var(--plum); }
+
+/* Outside working hours: a list of info rows (days, time) with a small muted label under the value. */
+.hours-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info-row-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 .people-list {
   display: flex;
   flex-direction: column;

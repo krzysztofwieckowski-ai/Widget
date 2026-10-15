@@ -92,6 +92,17 @@ The widget knows from the start that nobody can help right now. When it opens it
 It does not ask for a name and there is no way to request a call. The language switch still works.
 This is a frontend simulation only, like the scenario below.
 
+### Scenario: the partner is outside working hours
+
+Open **http://localhost:3000/?scenario=outside-hours** (or http://localhost:3001/?scenario=outside-hours for the widget alone).
+When the widget is opened, instead of the welcome screen it shows *"The partner is not available right now"* / *"الشريك غير متاح حالياً"*,
+a short explanation and the partner's working hours (days and time, with the time zone). There is nothing to request, so no call can be started.
+The only action is **Close**.
+
+- The working hours are mock data in `apps/accessibility-widget/src/workingHours.ts` (Sunday to Thursday, 8:00 AM – 4:00 PM, Riyadh time). Change them there. Days and times are formatted for the current language.
+- Without the parameter, the widget does not check the time. This is a frontend simulation only, not a real working-hours check.
+- In the real system the hours come from the establishment settings in the Admin Panel and control whether the widget is available.
+
 ### Scenario: no partner or translator available
 
 Open **http://localhost:3000/?scenario=unavailable** (or http://localhost:3001/?scenario=unavailable for the widget alone).
@@ -152,6 +163,8 @@ accessibility-assistance-poc/
             ├── callNavigation.ts   # link from the widget to /call (lang, returnUrl, scenario)
             ├── types.ts            # Language, Step
             ├── i18n.ts             # Arabic + English texts, text direction
+            ├── demoScenario.ts     # demo switches (?scenario=unavailable | offline | outside-hours)
+            ├── workingHours.ts     # mock working hours + formatting (days, time)
             ├── hostBridge.ts       # postMessage to the host page
             ├── index.css           # all widget styles, grouped by section
             ├── components/         # Launcher, WidgetPanel, LanguageSwitcher, Screen,

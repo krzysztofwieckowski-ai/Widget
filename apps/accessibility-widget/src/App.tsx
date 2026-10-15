@@ -7,12 +7,14 @@ import WidgetPanel from './components/WidgetPanel';
 import WelcomeScreen from './screens/WelcomeScreen';
 import TranslatorGenderScreen from './screens/TranslatorGenderScreen';
 import OfflineScreen from './screens/OfflineScreen';
+import OutsideHoursScreen from './screens/OutsideHoursScreen';
 import { goToCallPage } from './callNavigation';
-import { isSupportOffline } from './demoScenario';
+import { isOutsideWorkingHours, isSupportOffline } from './demoScenario';
 
 /**
  * Flow in the widget: closed → welcome (how it works + name) → translator (female / male / no preference) → (call page)
  *                     ↘ offline (support unavailable right now, demo scenario): only a message and Close
+ *                     ↘ outside working hours (demo scenario): the working hours and Close
  *
  * "Start video call" takes the customer to the separate call page (/call), where waiting, the call,
  * the rating and the "unavailable" demo scenario happen. The panel stays mounted while closed (just hidden),
@@ -66,6 +68,8 @@ export default function App() {
 
   function renderStep() {
     if (isSupportOffline) return <OfflineScreen t={t} onClose={closeWidget} />;
+    // Outside the partner's working hours there is nothing to request: just say when assistance is available.
+    if (isOutsideWorkingHours) return <OutsideHoursScreen t={t} language={language} onClose={closeWidget} />;
     switch (step) {
       case 'welcome':
         return (

@@ -26,7 +26,7 @@ type HeaderProps<K extends string> = {
   inCall?: boolean;
 };
 
-/** Floating glass navigation bar shared by the Partner Portal and the Admin Panel. */
+/** Floating dark-green navigation bar shared by the Partner Portal and the Admin Panel. */
 export default function Header<K extends string>({
   t,
   language,

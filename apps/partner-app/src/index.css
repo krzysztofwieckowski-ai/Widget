@@ -1,48 +1,79 @@
 /* =========================================================
-   Design tokens — dark theme inspired by Takamol Holding (takamolholding.com):
-   near-black navy background, dark cards, violet brand colour,
-   violet → indigo → cyan gradients and a floating glass navigation.
+   Design tokens — light Mowaamah theme: cream page, white and pastel
+   (yellow / lavender / mint) cards, graphite text, green primary actions,
+   a dark-green hero and top bar, plum for big accent numbers.
    Contrast: every text colour below is ≥ 4.5:1 on --bg and --surface;
-   the brand violet is only used for fills/borders, --brand-text for text.
+   white text on --brand is 4.7:1. Dark areas (top bar, call screen,
+   incoming-call card) re-map the semantic tokens further down.
    ========================================================= */
 :root {
-  --bg: #070713;
-  --surface: #14141a;          /* cards */
-  --surface-raised: #1c1c26;
-  --border: #313131;
-  --border-strong: #6b6b78;    /* ≥ 3:1 against --surface (input boundaries) */
+  /* Palette */
+  --green-dark: #092a1e;       /* hero, top bar, call screen */
+  --green: #1c8354;
+  --green-hover: #166b45;
+  --graphite: #1f2a37;
+  --ink: #3b444e;
+  --ink-muted: #5b6470;
+  --cream: #fffef2;
+  --yellow: #fcf3bd;
+  --lavender: #e1cce8;
+  --lavender-light: #f2e9f5;
+  --mint: #b8eacb;
+  --plum: #503b5d;
+  --warm-grey: #e4e2d6;
 
-  --brand: #5a5cff;            /* white text on it: 4.8:1 */
-  --brand-hover: #4336f5;
-  --brand-text: #9d9eff;       /* brand colour for text/links on dark */
-  --brand-soft: rgb(90 92 255 / 0.18);
-  --lavender: #a082fb;
-  --lavender-text: #c4a9ff;
-  --cyan: #15d3ff;
-  --gradient: linear-gradient(120deg, #a082fb 0%, #5a5cff 50%, #15d3ff 100%);
+  /* Semantic tokens */
+  --bg: var(--cream);
+  --surface: #ffffff;          /* cards */
+  --surface-raised: #f9fafb;   /* light buttons, code blocks */
+  --border: var(--warm-grey);
+  --border-strong: #8a8f98;    /* ≥ 3:1 against --surface and --bg (input boundaries) */
 
-  --success: #20d400;
-  --success-text: #7be86d;
-  --warning: #f69b31;
-  --danger: #e0242b;           /* white text on it: 4.6:1 */
-  --danger-hover: #c41a20;
-  --danger-text: #ff9b9b;
-  --focus: #15d3ff;            /* cyan focus ring, distinct from the violet brand */
+  --brand: var(--green);       /* white text on it: 4.7:1 */
+  --brand-hover: var(--green-hover);
+  --brand-text: var(--green-hover);
 
-  --text: #ffffff;
-  --text-muted: #a6a6b3;
+  --success: var(--green);
+  --success-text: #146140;
+  --warning: #b45309;
+  --danger: #c62828;           /* white text on it: 5.6:1 */
+  --danger-hover: #a91f1f;
+  --danger-text: #b3261e;
+  --danger-soft: #fde8e8;       /* background behind --danger-text */
+  --focus: var(--plum);        /* plum focus ring; yellow on the dark areas */
+
+  --text: var(--graphite);     /* headings, strong text */
+  --text-body: var(--ink);
+  --text-muted: var(--ink-muted);
 
   --radius-sm: 12px;
   --radius: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  color-scheme: dark;
+  color-scheme: light;
   font-family: 'FrutigerLTArabic', 'Frutiger', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Arabic',
     'Geeza Pro', Tahoma, sans-serif;
-  color: var(--text);
+  color: var(--text-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Dark areas: light text, yellow focus ring, brighter status colours. */
+.app-header-inner,
+.call,
+.incoming-call {
+  --text: #ffffff;
+  --text-body: #ffffff;
+  --text-muted: #c4cdd6;       /* ≥ 9:1 on dark green and graphite */
+  --border: rgb(255 255 255 / 0.16);
+  --border-strong: rgb(255 255 255 / 0.45);
+  --success: #4fd08a;
+  --success-text: #8fdcae;
+  --warning: #f5b94a;
+  --danger-text: #ffb3b3;
+  --focus: var(--yellow);
+  color: var(--text-body);
 }
 
 /* =========================================================
@@ -55,14 +86,9 @@ html, body, #root {
   min-height: 100%;
 }
 
-/* Soft violet and cyan glows over the dark background, like the Takamol hero. */
-body {
-  background:
-    radial-gradient(60rem 32rem at 10% -10%, rgb(90 92 255 / 0.32), transparent 60%),
-    radial-gradient(48rem 28rem at 100% 0%, rgb(21 211 255 / 0.14), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
-}
+body { background: var(--bg); }
+
+h1, h2, h3, th, .strong { color: var(--text); }
 
 [hidden] { display: none !important; }
 
@@ -114,7 +140,7 @@ button { cursor: pointer; }
 .with-icon .icon { width: 18px; height: 18px; }
 
 /* =========================================================
-   Buttons — pill shaped, like Takamol
+   Buttons — pill shaped
    ========================================================= */
 .button {
   display: inline-flex;
@@ -123,8 +149,10 @@ button { cursor: pointer; }
   gap: 8px;
   min-height: 48px;
   padding: 10px 22px;
-  border: 2px solid transparent;
+  border: 2px solid var(--border-strong);   /* without a variant: light button */
   border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--graphite);
   font-weight: 700;
   text-align: center;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -132,31 +160,28 @@ button { cursor: pointer; }
 
 .button .icon { width: 20px; height: 20px; }
 
-.button--primary { background: var(--brand); color: #fff; }
-.button--primary:hover { background: var(--brand-hover); }
+.button--primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+.button--primary:hover { border-color: var(--brand-hover); background: var(--brand-hover); }
 
+/* Outlined graphite. */
 .button--secondary {
   background: transparent;
-  border-color: var(--brand);
-  color: var(--brand-text);
+  border-color: var(--graphite);
+  color: var(--graphite);
 }
 
-.button--secondary:hover { background: var(--brand-soft); color: #fff; }
+.button--secondary:hover { background: var(--graphite); color: #fff; }
 
-.button--ghost {
-  background: rgb(237 243 255 / 0.06);
-  border-color: rgb(255 255 255 / 0.14);
-  color: var(--text);
-}
+/* Light button (same as a button without a variant). */
+.button:hover,
+.button--ghost:hover { background: var(--border); }
 
-.button--ghost:hover { background: rgb(237 243 255 / 0.12); }
-
-.button--danger { background: var(--danger); color: #fff; }
-.button--danger:hover { background: var(--danger-hover); }
+.button--danger { border-color: var(--danger); background: var(--danger); color: #fff; }
+.button--danger:hover { border-color: var(--danger-hover); background: var(--danger-hover); }
 
 .button--danger-outline {
   background: transparent;
-  border-color: var(--danger);
+  border-color: var(--danger-text);
   color: var(--danger-text);
 }
 
@@ -192,7 +217,7 @@ button { cursor: pointer; }
   flex-shrink: 0;
 }
 
-.icon-button:hover { background: rgb(255 255 255 / 0.08); }
+.icon-button:hover { background: rgb(31 42 55 / 0.08); }
 .icon-button--small .icon { width: 20px; height: 20px; }
 
 .link-button {
@@ -209,7 +234,7 @@ button { cursor: pointer; }
 }
 
 .link-button .icon { width: 18px; height: 18px; }
-.link-button:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.link-button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 
 /* =========================================================
    Brand + language switcher (app header and login card)
@@ -228,7 +253,7 @@ button { cursor: pointer; }
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: var(--gradient);
+  background: var(--brand);
   color: #fff;
   flex-shrink: 0;
 }
@@ -239,16 +264,23 @@ button { cursor: pointer; }
   line-height: 1.2;
 }
 
-.brand-title { font-weight: 700; font-size: 1.1rem; }
+.brand-title { color: var(--text); font-weight: 700; font-size: 1.1rem; }
 .brand-subtitle { font-size: 0.8rem; color: var(--text-muted); }
 
+/* Light by default (login card); white on the dark top bar. */
 .language-switcher {
   display: inline-flex;
   align-items: center;
   padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  background: rgb(237 243 255 / 0.06);
+  background: var(--surface-raised);
+  color: var(--graphite);
+}
+
+.app-header .language-switcher {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.06);
   color: #fff;
 }
 
@@ -259,7 +291,7 @@ button { cursor: pointer; }
 
 .language-switcher-separator {
   padding-inline: 2px;
-  color: rgb(255 255 255 / 0.4);
+  color: var(--border-strong);
 }
 
 .language-switcher-button {
@@ -269,24 +301,30 @@ button { cursor: pointer; }
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: #fff;
+  color: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .language-switcher-button:lang(ar) { font-size: 0.95rem; }
-.language-switcher-button:hover { background: rgb(255 255 255 / 0.1); }
+.language-switcher-button:hover { background: rgb(31 42 55 / 0.08); }
+.app-header .language-switcher-button:hover { background: rgb(255 255 255 / 0.12); }
 
-/* Current language: filled white pill + aria-pressed + bold (not colour alone). */
+/* Current language: filled pill + aria-pressed + bold (not colour alone). */
 .language-switcher-button[aria-pressed='true'] {
-  background: #fff;
-  color: var(--bg);
+  background: var(--graphite);
+  color: #fff;
   font-weight: 700;
 }
 
+.app-header .language-switcher-button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--green-dark);
+}
+
 /* =========================================================
-   App header — floating glass navigation bar
+   App header — floating dark-green navigation bar
    ========================================================= */
 .app {
   display: flex;
@@ -310,12 +348,10 @@ button { cursor: pointer; }
   margin-inline: auto;
   padding: 12px 16px 12px 20px;
   padding-inline: 20px 16px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: var(--radius-lg);
-  background: rgb(30 30 48 / 0.6);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 10px 40px rgb(0 0 0 / 0.35);
+  background: var(--green-dark);
+  box-shadow: 0 10px 30px rgb(9 42 30 / 0.2);
 }
 
 .main-nav { flex: 1; }
@@ -335,15 +371,16 @@ button { cursor: pointer; }
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: rgb(255 255 255 / 0.82);
+  color: rgb(255 255 255 / 0.85);
   font-weight: 600;
 }
 
 .main-nav-link .icon { width: 20px; height: 20px; }
-.main-nav-link:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+.main-nav-link:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
 
-/* Current page: white, bold, underlined (shape and weight, not only colour). */
+/* Current page: white, bold, tinted pill with a mint underline (shape and weight, not only colour). */
 .main-nav-link[aria-current='page'] {
+  background: rgb(255 255 255 / 0.12);
   color: #fff;
   font-weight: 700;
 }
@@ -353,9 +390,9 @@ button { cursor: pointer; }
   position: absolute;
   inset-inline: 14px;
   bottom: 4px;
-  height: 2px;
+  height: 3px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--mint);
 }
 
 .nav-badge {
@@ -366,8 +403,8 @@ button { cursor: pointer; }
   height: 22px;
   padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--cyan);
-  color: var(--bg);
+  background: var(--yellow);
+  color: var(--green-dark);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -385,7 +422,7 @@ button { cursor: pointer; }
   height: 10px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 3px rgb(32 212 0 / 0.25);
+  box-shadow: 0 0 0 3px rgb(79 208 138 / 0.3);
 }
 
 .header-actions {
@@ -395,22 +432,22 @@ button { cursor: pointer; }
   margin-inline-start: auto;
 }
 
-/* Glass pill, like Takamol's "Contact Us" button. */
+/* Translucent white pill on the dark top bar. */
 .header-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
   padding: 6px 16px;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.3);
   border-radius: var(--radius-pill);
-  background: rgb(237 243 255 / 0.08);
+  background: rgb(255 255 255 / 0.06);
   color: #fff;
   font-weight: 700;
 }
 
 .header-button .icon { width: 20px; height: 20px; }
-.header-button:hover { background: rgb(237 243 255 / 0.16); }
+.header-button:hover { background: rgb(255 255 255 / 0.14); }
 
 .app-main {
   flex: 1;
@@ -463,8 +500,8 @@ button { cursor: pointer; }
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: var(--gradient);
-  color: #fff;
+  background: var(--lavender);
+  color: var(--plum);
   flex-shrink: 0;
 }
 
@@ -478,16 +515,16 @@ button { cursor: pointer; }
   padding-block: 8px;
   padding-inline: 16px 8px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: rgb(255 255 255 / 0.04);
+  border: 1px solid var(--lavender);
+  background: var(--lavender-light);
 }
 
-.notice > .icon { color: var(--brand-text); }
+.notice > .icon { color: var(--plum); }
 .notice-text { flex: 1; padding-block: 6px; }
 
 .notice--success {
-  border-color: rgb(32 212 0 / 0.35);
-  background: rgb(32 212 0 / 0.08);
+  border-color: var(--brand);
+  background: rgb(184 234 203 / 0.5);
 }
 
 .notice--success > .icon { color: var(--success-text); }
@@ -497,7 +534,7 @@ button { cursor: pointer; }
   align-items: center;
   gap: 14px;
   padding: 20px;
-  border: 1px dashed #4a4a55;
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
 }
 
@@ -513,16 +550,16 @@ button { cursor: pointer; }
   flex-direction: column;
   gap: 10px;
   padding: 16px;
-  border: 1px dashed rgb(160 130 251 / 0.55);
+  border: 1px dashed rgb(80 59 93 / 0.55);
   border-radius: var(--radius);
-  background: rgb(160 130 251 / 0.07);
+  background: var(--lavender-light);
 }
 
 .demo-box-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--lavender-text);
+  color: var(--plum);
   font-size: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -539,7 +576,7 @@ button { cursor: pointer; }
 }
 
 /* =========================================================
-   Login — gradient hero with a glass card
+   Login — dark-green hero with a light card
    ========================================================= */
 .login {
   display: flex;
@@ -548,23 +585,18 @@ button { cursor: pointer; }
   min-height: 100dvh;
   padding: 24px 16px;
   background:
-    radial-gradient(40rem 30rem at 15% 10%, rgb(160 130 251 / 0.75), transparent 65%),
-    radial-gradient(45rem 32rem at 55% 25%, rgb(90 92 255 / 0.7), transparent 65%),
-    radial-gradient(40rem 30rem at 95% 45%, rgb(21 211 255 / 0.35), transparent 65%),
-    linear-gradient(180deg, transparent 40%, var(--bg) 100%),
-    var(--bg);
+    radial-gradient(40rem 30rem at 15% 10%, rgb(28 131 84 / 0.35), transparent 65%),
+    var(--green-dark);
 }
 
 .login-card {
   width: 100%;
   max-width: 460px;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: rgb(20 20 26 / 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
 }
 
 .login-header {
@@ -572,7 +604,7 @@ button { cursor: pointer; }
   align-items: center;
   gap: 12px;
   padding: 20px 24px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-bottom: 1px solid var(--border);
 }
 
 .login-header .brand-text { flex: 1; }
@@ -596,7 +628,7 @@ button { cursor: pointer; }
   gap: 8px;
 }
 
-.field-label { font-weight: 600; }
+.field-label { color: var(--text); font-weight: 600; }
 
 .input {
   width: 100%;
@@ -604,14 +636,14 @@ button { cursor: pointer; }
   padding: 10px 18px;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: rgb(7 7 19 / 0.6);
+  background: var(--surface);
   color: var(--text);
 }
 
 /* Email and password are always typed left-to-right, but sit on the reading side in Arabic. */
 [dir='rtl'] .input[dir='ltr'] { text-align: right; }
 
-.input:hover { border-color: #8a8a96; }
+.input:hover { border-color: var(--text-muted); }
 
 .input:focus-visible {
   outline-offset: 0;
@@ -644,7 +676,7 @@ button { cursor: pointer; }
   padding: 12px 16px;
   border-inline-start: 4px solid var(--danger-text);
   border-radius: var(--radius-sm);
-  background: rgb(224 36 43 / 0.14);
+  background: var(--danger-soft);
   color: var(--danger-text);
   font-weight: 600;
 }
@@ -679,7 +711,7 @@ button { cursor: pointer; }
   gap: 8px;
 }
 
-.status-switch-title { font-weight: 700; }
+.status-switch-title { color: var(--text); font-weight: 700; }
 
 .switch {
   display: inline-flex;
@@ -688,9 +720,9 @@ button { cursor: pointer; }
   gap: 12px;
   min-height: 48px;
   padding: 6px 16px;
-  border: 1px solid #3a3a44;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.03);
+  background: var(--surface);
   color: var(--text);
   font-weight: 600;
 }
@@ -703,7 +735,7 @@ button { cursor: pointer; }
   transition: color 0.15s ease;
 }
 
-/* The active side is white and bold. */
+/* The active side is graphite and bold. */
 .switch[aria-checked='false'] .switch-side--off,
 .switch[aria-checked='true'] .switch-side--on {
   color: var(--text);
@@ -717,7 +749,7 @@ button { cursor: pointer; }
   flex-shrink: 0;
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  background: #2a2a33;
+  background: var(--border);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -728,13 +760,13 @@ button { cursor: pointer; }
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #c9c9d6;
+  background: var(--text-muted);
   transition: inset-inline-start 0.2s ease, background-color 0.2s ease;
 }
 
 .switch[aria-checked='true'] .switch-track {
-  border-color: var(--success);
-  background: rgb(32 212 0 / 0.35);
+  border-color: var(--brand);
+  background: var(--brand);
 }
 
 /* Logical property, so the thumb moves the right way in RTL too. */
@@ -764,22 +796,20 @@ button { cursor: pointer; }
 }
 
 .status-badge--available .status-dot { color: var(--success); }
-.status-badge--busy .status-dot { color: #ff4d4d; }
-.status-badge--offline .status-dot { color: #8b8b96; }
+.status-badge--busy .status-dot { color: var(--danger); }
+.status-badge--offline .status-dot { color: var(--text-muted); }
 
-/* Incoming call card: gradient border, violet glow. */
+/* Incoming call card: dark graphite card with a green "Join call" button, so it stands out. */
 .incoming-call {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 18px;
   padding: 20px;
-  border: 2px solid transparent;
+  border: 2px solid var(--graphite);
   border-radius: var(--radius);
-  background:
-    linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box,
-    var(--gradient) border-box;
-  box-shadow: 0 0 40px rgb(90 92 255 / 0.25);
+  background: var(--graphite);
+  box-shadow: 0 12px 30px rgb(31 42 55 / 0.25);
   animation: incoming-in 0.25s ease-out;
 }
 
@@ -796,7 +826,7 @@ button { cursor: pointer; }
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--gradient);
+  background: var(--brand);
   color: #fff;
   flex-shrink: 0;
 }
@@ -806,7 +836,7 @@ button { cursor: pointer; }
   content: '';
   position: absolute;
   inset: -6px;
-  border: 3px solid var(--brand);
+  border: 3px solid var(--mint);
   border-radius: 50%;
   animation: ring 1.6s ease-out infinite;
 }
@@ -834,10 +864,18 @@ button { cursor: pointer; }
   gap: 8px;
   width: 100%;
   padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
+  border-top: 1px solid var(--border);
 }
 
 .incoming-call-actions .button { white-space: nowrap; }
+
+.incoming-call .button--ghost {
+  background: rgb(255 255 255 / 0.08);
+  border-color: var(--border-strong);
+  color: #fff;
+}
+
+.incoming-call .button--ghost:hover { background: rgb(255 255 255 / 0.16); }
 
 .incoming-call-details {
   display: flex;
@@ -897,7 +935,7 @@ button { cursor: pointer; }
   gap: 6px;
   padding: 3px 12px;
   border-radius: var(--radius-pill);
-  background: rgb(32 212 0 / 0.12);
+  background: var(--mint);
   color: var(--success-text);
   font-size: 0.85rem;
   font-weight: 700;
@@ -907,12 +945,12 @@ button { cursor: pointer; }
 
 .outcome-badge--muted {
   background: transparent;
-  border: 1px solid #4a4a55;
+  border: 1px solid var(--border-strong);
   color: var(--text-muted);
 }
 
 .outcome-badge--declined {
-  background: rgb(224 36 43 / 0.14);
+  background: var(--danger-soft);
   color: var(--danger-text);
 }
 
@@ -1054,8 +1092,8 @@ button { cursor: pointer; }
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: rgb(7 7 19 / 0.6);
-  color: var(--lavender-text);
+  background: var(--surface-raised);
+  color: var(--plum);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 0.88rem;
   line-height: 1.6;
@@ -1079,15 +1117,15 @@ button { cursor: pointer; }
   padding: 10px 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 0.03);
-  color: var(--lavender-text);
+  background: var(--surface-raised);
+  color: var(--plum);
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 0.95rem;
   overflow-wrap: anywhere;
   text-align: left;
 }
 
-/* KPI row: headline numbers as stat tiles (value in text ink, label muted). */
+/* KPI row: headline numbers as pastel stat tiles (yellow, lavender, mint), value in plum. */
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -1099,14 +1137,18 @@ button { cursor: pointer; }
   flex-direction: column;
   gap: 4px;
   padding: 18px 20px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--yellow);
 }
 
-.kpi dt { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+.kpi:nth-child(3n + 2) { background: var(--lavender); }
+.kpi:nth-child(3n) { background: var(--mint); }
+
+.kpi dt { color: var(--ink); font-size: 0.9rem; font-weight: 600; }
 
 .kpi dd {
+  color: var(--plum);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.2;
@@ -1116,12 +1158,15 @@ button { cursor: pointer; }
 /* =========================================================
    Call screen
    ========================================================= */
+/* The call screen is dark (dark green around a graphite stage); the semantic tokens are re-mapped above. */
 .call {
   flex: 1;
   display: flex;
   flex-direction: column;
-  color: #fff;
+  background: var(--green-dark);
 }
+
+.app:has(.call) { background: var(--green-dark); }
 
 .call-inner {
   flex: 1;
@@ -1195,9 +1240,9 @@ button { cursor: pointer; }
   flex-shrink: 0;
   white-space: nowrap;
   padding: 4px 14px;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  background: rgb(237 243 255 / 0.08);
+  background: rgb(255 255 255 / 0.08);
   font-variant-numeric: tabular-nums;
   font-size: 0.95rem;
   font-weight: 600;
@@ -1205,7 +1250,6 @@ button { cursor: pointer; }
 
 .call-timer--waiting {
   border-style: dashed;
-  border-color: rgb(255 255 255 / 0.35);
   background: transparent;
   color: var(--text-muted);
 }
@@ -1217,15 +1261,15 @@ button { cursor: pointer; }
   display: flex;
   margin: 0 24px 4px;
   padding: 14px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: rgb(255 255 255 / 0.03);
+  background: var(--graphite);
 }
 
 /* Until everyone has joined, the stage is visibly "on hold". */
 .call--lobby .call-stage {
   border-style: dashed;
-  border-color: rgb(255 255 255 / 0.22);
+  border-color: rgb(255 255 255 / 0.3);
 }
 
 .call-tiles {
@@ -1248,16 +1292,16 @@ button { cursor: pointer; }
   transition: background 0.3s ease;
 }
 
-/* Brand palette per role: PWD user indigo-slate, partner violet, translator cyan-blue. */
-.tile--pwd { background: linear-gradient(160deg, #34385e, #16162a); }
-.tile--partner { background: linear-gradient(160deg, #5a5cff, #2d2e80); }
-.tile--translator { background: linear-gradient(160deg, #1d86b0, #1b2f63); }
-.tile--camera-off { background: #101018; }
+/* Brand palette per role: PWD user graphite, partner green, translator plum. */
+.tile--pwd { background: linear-gradient(160deg, #34445a, #18212c); }
+.tile--partner { background: linear-gradient(160deg, #1c8354, #0c3d28); }
+.tile--translator { background: linear-gradient(160deg, #6e5480, #3a2a45); }
+.tile--camera-off { background: #121a23; }
 
 /* Empty seat: no "video", dashed outline, dimmed avatar. */
 .tile--pending {
-  background: rgb(255 255 255 / 0.03);
-  outline: 2px dashed rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.04);
+  outline: 2px dashed rgb(255 255 255 / 0.3);
   outline-offset: -2px;
 }
 
@@ -1285,7 +1329,7 @@ button { cursor: pointer; }
   gap: 6px;
   padding: 3px 12px;
   border-radius: var(--radius-pill);
-  background: rgb(7 7 19 / 0.65);
+  background: rgb(15 21 28 / 0.7);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -1310,7 +1354,7 @@ button { cursor: pointer; }
   max-width: calc(100% - 20px);
   padding: 6px 12px;
   border-radius: var(--radius-sm);
-  background: rgb(7 7 19 / 0.7);
+  background: rgb(15 21 28 / 0.72);
 }
 
 .tile-name-text {
@@ -1321,7 +1365,7 @@ button { cursor: pointer; }
 }
 
 .tile-person { font-size: 0.95rem; font-weight: 700; }
-.tile-role { font-size: 0.8rem; color: #d0d0dc; }
+.tile-role { font-size: 0.8rem; color: #d5dce3; }
 
 .tile-muted { display: inline-flex; color: var(--danger-text); }
 
@@ -1341,7 +1385,7 @@ button { cursor: pointer; }
   min-height: 0;
   aspect-ratio: 4 / 5;
   border: 2px solid #fff;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
 }
 
 /* Physical left / right corners, also in RTL. */
@@ -1350,7 +1394,7 @@ button { cursor: pointer; }
 
 /* An empty corner seat sits over the PWD user's picture, so it needs a solid background. */
 .tile--partner.tile--pending,
-.tile--translator.tile--pending { background: var(--surface); }
+.tile--translator.tile--pending { background: var(--graphite); }
 
 .tile--partner .tile-name,
 .tile--translator .tile-name {
@@ -1401,12 +1445,10 @@ button { cursor: pointer; }
   gap: 8px;
   max-width: 440px;
   padding: 24px 28px;
-  border: 2px solid transparent;
+  border: 2px solid var(--lavender);
   border-radius: var(--radius-lg);
-  background:
-    linear-gradient(rgb(14 14 28 / 0.9), rgb(14 14 28 / 0.9)) padding-box,
-    var(--gradient) border-box;
-  box-shadow: 0 16px 50px rgb(0 0 0 / 0.55), 0 0 60px rgb(90 92 255 / 0.3);
+  background: rgb(31 42 55 / 0.94);
+  box-shadow: 0 16px 50px rgb(0 0 0 / 0.5);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   text-align: center;
@@ -1418,11 +1460,10 @@ button { cursor: pointer; }
   to { opacity: 1; transform: none; }
 }
 
+/* Started: dark green with a mint edge. */
 .call-overlay-card--started {
-  background:
-    linear-gradient(rgb(10 26 14 / 0.92), rgb(10 26 14 / 0.92)) padding-box,
-    linear-gradient(120deg, var(--success), var(--cyan)) border-box;
-  box-shadow: 0 16px 50px rgb(0 0 0 / 0.55), 0 0 60px rgb(32 212 0 / 0.25);
+  border-color: var(--mint);
+  background: rgb(9 42 30 / 0.95);
 }
 
 .call-overlay-icon {
@@ -1438,7 +1479,7 @@ button { cursor: pointer; }
 }
 
 .call-overlay-text {
-  color: #c9c9d6;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -1451,7 +1492,7 @@ button { cursor: pointer; }
   /* Always reachable, even if the tiles need to scroll on short screens. */
   position: sticky;
   bottom: 0;
-  background: linear-gradient(transparent, var(--bg) 35%);
+  background: linear-gradient(transparent, var(--green-dark) 35%);
 }
 
 .control-button {
@@ -1463,21 +1504,21 @@ button { cursor: pointer; }
   min-width: 92px;
   min-height: 68px;
   padding: 8px 12px;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  border: 1px solid var(--border-strong);
   border-radius: 20px;
-  background: rgb(237 243 255 / 0.08);
+  background: rgb(255 255 255 / 0.08);
   color: #fff;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-.control-button:hover { background: rgb(237 243 255 / 0.16); }
+.control-button:hover { background: rgb(255 255 255 / 0.16); }
 
 /* Pressed (muted / camera off): inverted colours + slashed icon. */
 .control-button[aria-pressed='true'] {
   background: #fff;
   border-color: #fff;
-  color: var(--bg);
+  color: var(--green-dark);
 }
 
 .control-button--end {
@@ -1495,8 +1536,8 @@ button { cursor: pointer; }
 .spinner {
   width: 36px;
   height: 36px;
-  border: 4px solid rgb(90 92 255 / 0.25);
-  border-top-color: var(--brand);
+  border: 4px solid rgb(255 255 255 / 0.2);
+  border-top-color: var(--mint);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
   flex-shrink: 0;
@@ -1507,7 +1548,7 @@ button { cursor: pointer; }
   height: 16px;
   border-width: 2px;
   border-color: rgb(255 255 255 / 0.25);
-  border-top-color: var(--cyan);
+  border-top-color: var(--mint);
 }
 
 @keyframes spin {
@@ -1552,7 +1593,7 @@ button { cursor: pointer; }
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: rgb(52 199 130 / 0.14);
+  background: var(--mint);
   color: var(--success-text);
 }
 
@@ -1589,7 +1630,7 @@ button { cursor: pointer; }
   width: 48px;
   height: 48px;
   border-radius: var(--radius-sm);
-  color: #8b8b96;            /* outline star: ≥ 4.5:1 on the dark card */
+  color: var(--border-strong); /* outline star: ≥ 3:1 on the white card */
   cursor: pointer;
 }
 
@@ -1616,22 +1657,25 @@ button { cursor: pointer; }
 /* =========================================================
    Confirmation dialog
    ========================================================= */
-/* Confirmation dialog in the brand style: dark card with the violet → cyan gradient edge, pill buttons.
-   The confirm action stays red (it ends or removes something). */
+/* Confirmation dialog: light card with graphite text, pill buttons (Cancel outlined graphite).
+   The confirm action stays red (it ends or removes something).
+   It can open inside the dark call screen, so the light tokens are set again here. */
 .dialog {
+  --text: var(--graphite);
+  --text-body: var(--ink);
+  --text-muted: var(--ink-muted);
+  --focus: var(--plum);
   width: min(380px, calc(100vw - 32px));
   padding: 24px;
-  border: 2px solid transparent;
+  border: 1px solid var(--warm-grey);
   border-radius: var(--radius-lg);
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--gradient) border-box;
-  color: var(--text);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6), 0 0 60px rgb(90 92 255 / 0.25);
+  background: var(--surface);
+  color: var(--text-body);
+  box-shadow: 0 24px 60px rgb(9 42 30 / 0.35);
 }
 
 .dialog::backdrop {
-  background: rgb(7 7 19 / 0.75);
+  background: rgb(9 42 30 / 0.6);
   backdrop-filter: blur(4px);
 }
 
@@ -1667,12 +1711,12 @@ button { cursor: pointer; }
 
 .dialog-button--cancel {
   background: transparent;
-  border-color: var(--brand);
-  color: var(--text);
+  border-color: var(--graphite);
+  color: var(--graphite);
 }
 
 .dialog-button--cancel:hover {
-  background: var(--brand-soft);
+  background: rgb(31 42 55 / 0.08);
 }
 
 .dialog-button--confirm {
@@ -1862,7 +1906,8 @@ button { cursor: pointer; }
   min-width: 24px;
   padding: 1px 8px;
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.1);
+  background: var(--lavender-light);
+  color: var(--plum);
   font-size: 0.8rem;
   text-align: center;
 }
@@ -1901,7 +1946,7 @@ select.input {
   appearance: none;
   -webkit-appearance: none;
   padding-inline-end: 48px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c9c9d6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6470' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 18px center;
   cursor: pointer;

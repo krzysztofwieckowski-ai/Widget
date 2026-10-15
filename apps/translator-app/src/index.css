@@ -535,6 +535,46 @@ button:disabled {
   }
 }
 
+/* Demo triggers (PoC only): simulate someone leaving or a dropped connection */
+.call-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+}
+
+.call-demo-title {
+  color: #b9c3d3;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.call-demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.call-demo-button {
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.call-demo-button:focus-visible {
+  outline-color: #fff;
+}
+
 /* Call controls */
 .call-controls {
   display: flex;

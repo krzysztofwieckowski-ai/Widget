@@ -69,6 +69,9 @@ export const ar: Translation = {
   callCancelledNotice: 'غادرت قبل بدء المكالمة. أُضيفت إلى سجل مكالماتك كمكالمة ملغاة.',
   callDeclinedNotice: 'رفضت المكالمة. أُضيفت إلى سجل مكالماتك كمكالمة مرفوضة.',
   dismiss: 'إغلاق',
+  userLeftNotice: 'انتهت المكالمة لأن المستخدم غادر أو انقطع اتصاله.',
+  translatorLeftNotice: 'انتهت المكالمة لأن المترجم غادر أو انقطع اتصاله.',
+  connectionLostNotice: 'انتهت المكالمة لأن اتصالك انقطع.',
 
   callTitle: 'المكالمة الثلاثية',
   callConnected: 'متصل',
@@ -109,6 +112,10 @@ export const ar: Translation = {
   leaveCallTitle: 'هل تريد المغادرة قبل بدء المكالمة؟',
   leaveCallDescription: 'لم تبدأ المكالمة بعد. إذا غادرت، فسيتم إلغاؤها للمستخدم.',
   cancel: 'إلغاء',
+  demoTitle: 'عرض تجريبي: محاكاة',
+  demoUserLeaves: 'المستخدم يغادر / ينقطع اتصاله',
+  demoTranslatorLeaves: 'المترجم يغادر / ينقطع اتصاله',
+  demoConnectionLost: 'ينقطع اتصالي',
 
   historyTitle: 'سجل المكالمات',
 

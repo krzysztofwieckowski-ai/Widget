@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Translation } from '../i18n';
-import type { TranslatorGender } from '../types';
+import type { CallEndReason, TranslatorGender } from '../types';
 import ParticipantTile, { type ParticipantState } from '../components/ParticipantTile';
 import CallControls from '../components/CallControls';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -16,6 +16,8 @@ type Props = {
   /** The customer leaves before everyone joined: no call is started. */
   onLeave: () => void;
   onUnavailable: () => void;
+  /** Demo: someone else left or dropped, or this connection was lost — the call ends for everyone. */
+  onCallDropped: (result: { started: boolean; reason: CallEndReason }) => void;
 };
 
 /**
@@ -45,7 +47,15 @@ function formatDuration(totalSeconds: number) {
  * Lobby → call: the translator and the partner join one after the other (searching → connecting → connected).
  * The call only starts (timer running) once all three are present.
  */
-export default function VideoCallScreen({ t, available, translatorGender, onEndCall, onLeave, onUnavailable }: Props) {
+export default function VideoCallScreen({
+  t,
+  available,
+  translatorGender,
+  onEndCall,
+  onLeave,
+  onUnavailable,
+  onCallDropped,
+}: Props) {
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -131,6 +141,30 @@ export default function VideoCallScreen({ t, available, translatorGender, onEndC
       <p className="visually-hidden" role="status">
         {isStarted ? t.callStarted : lobbyStatus}
       </p>
+
+      <div className="call-demo" role="group" aria-label={t.demoTitle}>
+        <span className="call-demo-title" aria-hidden="true">
+          {t.demoTitle}
+        </span>
+        <div className="call-demo-buttons">
+          {(
+            [
+              ['PARTNER_LEFT', t.demoPartnerLeaves],
+              ['TRANSLATOR_LEFT', t.demoTranslatorLeaves],
+              ['CONNECTION_LOST', t.demoConnectionLost],
+            ] as const
+          ).map(([reason, label]) => (
+            <button
+              key={reason}
+              type="button"
+              className="call-demo-button"
+              onClick={() => onCallDropped({ started: isStarted, reason })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="stage">
         <ul className="tiles" aria-label={t.callParticipants}>

@@ -1953,3 +1953,43 @@ select.input {
 }
 
 [dir='rtl'] select.input { background-position: left 18px center; }
+
+/* Demo strip on the call page: simulates the other roles (or this connection) dropping. */
+.call-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 16px 8px;
+  padding: 8px 10px;
+  border: 1px dashed rgb(255 255 255 / 0.3);
+  border-radius: 12px;
+}
+
+.call-demo-title {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.call-demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.call-demo-button {
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.call-demo-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

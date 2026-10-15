@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Translation } from '../i18n';
-import type { CallResult, IncomingCall, Language } from '../types';
+import type { CallEndReason, CallResult, IncomingCall, Language } from '../types';
 import CallControls from '../components/CallControls';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AccessibilityIcon, HeadsetIcon, TranslatorIcon } from '../components/icons';
@@ -73,10 +73,10 @@ export default function CallPage({ t, language, call, onEnd }: CallPageProps) {
   const userName = localName(call.user, language);
   const partnerName = localName(call.partner, language);
 
-  const finish = () => {
+  const finish = (endedBy?: CallEndReason) => {
     setConfirmOpen(false);
     const elapsed = startedAtRef.current ? Math.floor((Date.now() - startedAtRef.current) / 1000) : 0;
-    onEnd({ started: isStarted, durationSeconds: elapsed });
+    onEnd({ started: isStarted, durationSeconds: elapsed, endedBy });
   };
 
   return (
@@ -152,6 +152,22 @@ export default function CallPage({ t, language, call, onEnd }: CallPageProps) {
         {showStartedBanner && <p className="call-banner">{t.callStarted}</p>}
       </div>
 
+      {/* PoC only: simulate the call ending because someone left or dropped (any of the three roles). */}
+      <div className="call-demo" role="group" aria-label={t.demoTitle}>
+        <span className="call-demo-title">{t.demoTitle}</span>
+        <div className="call-demo-buttons">
+          <button type="button" className="call-demo-button" onClick={() => finish('USER_LEFT')}>
+            {t.demoUserLeaves}
+          </button>
+          <button type="button" className="call-demo-button" onClick={() => finish('PARTNER_LEFT')}>
+            {t.demoPartnerLeaves}
+          </button>
+          <button type="button" className="call-demo-button" onClick={() => finish('CONNECTION_LOST')}>
+            {t.demoConnectionLost}
+          </button>
+        </div>
+      </div>
+
       <CallControls
         t={t}
         muted={muted}
@@ -169,7 +185,7 @@ export default function CallPage({ t, language, call, onEnd }: CallPageProps) {
         cancelLabel={t.cancel}
         confirmLabel={isStarted ? t.endCall : t.leaveCall}
         onCancel={() => setConfirmOpen(false)}
-        onConfirm={finish}
+        onConfirm={() => finish()}
       />
     </section>
   );

@@ -48,7 +48,8 @@ All data (companies, consultants, call history) is shared in memory between the 
 6. **Mute / Camera.** These are visual-only toggles, available in the lobby and during the call.
 7. **End call.** A confirmation dialog opens (*End this call?* with Cancel / End call). After you confirm, a **Call ended** screen opens with a 1–5 star rating, the same as for the PWD in the widget (frontend only, the rating is not stored); *Close* takes you to the Dashboard with an *Available* status. The call appears in *Recent calls* and *History*.
    In the lobby, the red button is **Leave** (*Leave before the call starts?*). Leaving cancels the call (no rating screen; the Dashboard shows a short notice), and it is saved in the history as *Cancelled*.
-8. **History.** Each call shows date, duration, call ID and its result: *Completed*, *Cancelled* or *Declined*. There is no translator yes/no field, because a call only runs with a translator. The call language is not stored in the history.
+8. **Demo: someone left or dropped.** Above the call controls, a dashed *Demo: simulate* strip has three buttons: *User leaves / drops*, *Translator leaves / drops* and *My connection drops*. Any of them ends the whole call (no reconnection in the MVP). The call ends for everyone and you land on the Dashboard with a dismissible banner with the reason (e.g. "The call ended because the user left or lost the connection."), like the translator's Home screen. The call is logged as completed if it had started, otherwise as cancelled.
+9. **History.** Each call shows date, duration, call ID and its result: *Completed*, *Cancelled* or *Declined*. There is no translator yes/no field, because a call only runs with a translator. The call language is not stored in the history.
 
 Switch **EN | العربية** at any point, including during a call. The whole layout switches to RTL, and the current screen and call state are kept. The language choice is saved in `localStorage`.
 

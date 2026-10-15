@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Language } from './types';
+import type { CallEndReason, Language } from './types';
 import { getDirection, translations } from './i18n';
 import { parseReturnUrl, parseTranslatorGender } from './callNavigation';
 import { isAssistanceAvailable } from './demoScenario';
@@ -19,17 +19,26 @@ function readLanguage(): Language {
  *
  * Flow: call (the translator and the partner join one by one, like on the partner's side; the call starts
  *       once everyone is in) → ended → back to the page the customer came from.
+ *       ↘ someone left / connection lost (demo buttons) → ended with a message (no rating if it never started)
  *       ↘ unavailable (demo scenario: nobody found) → try again or back to that page
  */
 export default function CallPage() {
   const [step, setStep] = useState<CallStep>('call');
   const [language, setLanguage] = useState<Language>(readLanguage);
+  const [dropped, setDropped] = useState<{ started: boolean; reason: CallEndReason } | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
   const t = translations[language];
   const params = new URLSearchParams(window.location.search);
   const returnUrl = parseReturnUrl(params.get('returnUrl'));
   const translatorGender = parseTranslatorGender(params.get('translator'));
+  const droppedNotice = dropped
+    ? {
+        PARTNER_LEFT: t.partnerLeftNotice,
+        TRANSLATOR_LEFT: t.translatorLeftNotice,
+        CONNECTION_LOST: t.connectionLostNotice,
+      }[dropped.reason]
+    : undefined;
 
   function leave() {
     window.location.assign(returnUrl);
@@ -57,10 +66,16 @@ export default function CallPage() {
             onEndCall={() => setStep('ended')}
             onLeave={leave}
             onUnavailable={() => setStep('unavailable')}
+            onCallDropped={(result) => {
+              setDropped(result);
+              setStep('ended');
+            }}
           />
         );
       case 'ended':
-        return <CallEndedScreen t={t} onClose={leave} />;
+        return (
+          <CallEndedScreen t={t} onClose={leave} started={dropped?.started ?? true} notice={droppedNotice} />
+        );
       case 'unavailable':
         return <UnavailableScreen t={t} onTryAgain={() => setStep('call')} onClose={leave} />;
     }

@@ -6,6 +6,9 @@ export type PartnerStatus = 'AVAILABLE' | 'BUSY' | 'OFFLINE';
 /** Language the PWD user communicates in. */
 export type CallLanguage = 'Arabic' | 'English';
 
+/** Why a call ended without the partner ending it (demo: simulated with buttons on the call page). */
+export type CallEndReason = 'USER_LEFT' | 'TRANSLATOR_LEFT' | 'CONNECTION_LOST';
+
 /** Screens shown after login. There is no router: the current page is plain React state. */
 export type Page = 'dashboard' | 'call' | 'callEnded' | 'history' | 'profile';
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type {
+  CallEndReason,
   CallRecord,
   Company,
   Consultant,
@@ -63,6 +64,7 @@ export default function App() {
   const [activeCall, setActiveCall] = useState<IncomingCall | null>(null);
   const [history, setHistory] = useState<CallRecord[]>(initialCallHistory);
   const [endedCall, setEndedCall] = useState<CallRecord | null>(null);
+  const [endReason, setEndReason] = useState<CallEndReason | null>(null);
   const [callNotRouted, setCallNotRouted] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [isRinging, setIsRinging] = useState(false);
@@ -229,6 +231,7 @@ export default function App() {
     if (!incomingCall) return;
     stopAlerting();
     setActiveCall(incomingCall);
+    setEndReason(null);
     setIncomingCall(null);
     setEndedCall(null);
     setCallNotRouted(false);
@@ -255,7 +258,7 @@ export default function App() {
     window.requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-page-heading]')?.focus());
   }
 
-  function endCall({ started, durationSeconds }: CallResult) {
+  function endCall({ started, durationSeconds, endedBy }: CallResult) {
     if (!activeCall) return;
     const record: CallRecord = {
       callId: activeCall.callId,
@@ -267,11 +270,13 @@ export default function App() {
     };
     setHistory((calls) => [record, ...calls]);
     setActiveCall(null);
-    // A normally finished call needs no message; only a call cancelled from the lobby is explained.
-    setEndedCall(started ? null : record);
+    setEndReason(endedBy ?? null);
+    // A normally finished call needs no message; a call cancelled from the lobby, or ended because someone left or
+    // dropped, is explained by a banner on the Dashboard (like the translator's Home).
+    setEndedCall(started && !endedBy ? null : record);
     setPartner((current) => (current ? { ...current, status: 'AVAILABLE' } : current));
-    // A call that ran gets the "Call ended" + rating screen (like the PWD); a cancelled one goes back with a notice.
-    setPage(started ? 'callEnded' : 'dashboard');
+    // A call the partner ended after it ran gets the "Call ended" + rating screen; the others go back with a notice.
+    setPage(started && !endedBy ? 'callEnded' : 'dashboard');
   }
 
   function renderPage(currentPartner: Partner) {
@@ -279,6 +284,13 @@ export default function App() {
     const ownHistory = history.filter((call) => call.consultantId === currentPartner.id);
     const company = companies.find((c) => c.id === currentPartner.companyId);
     const companyName = company ? displayName(company, language) : '';
+    const endReasonNotice = endReason
+      ? {
+          USER_LEFT: t.userLeftNotice,
+          TRANSLATOR_LEFT: t.translatorLeftNotice,
+          CONNECTION_LOST: t.connectionLostNotice,
+        }[endReason]
+      : undefined;
 
     switch (page) {
       case 'call':
@@ -293,7 +305,7 @@ export default function App() {
           />
         ) : null;
       case 'callEnded':
-        return <CallEndedPage t={t} onClose={() => navigate('dashboard')} />;
+        return <CallEndedPage t={t} onClose={() => navigate('dashboard')}  />;
       case 'history':
         return <HistoryPage t={t} language={language} history={ownHistory} />;
       case 'profile':
@@ -318,7 +330,9 @@ export default function App() {
             notificationsBlocked={isNotificationBlocked()}
             callNotRouted={callNotRouted}
             history={ownHistory}
-            endedCall={endedCall}
+            endedNotice={
+              endedCall && (endReasonNotice ?? (endedCall.outcome === 'CANCELLED' ? t.callCancelledNotice : null))
+            }
             onDismissEndedCall={() => setEndedCall(null)}
             onNavigate={navigate}
           />

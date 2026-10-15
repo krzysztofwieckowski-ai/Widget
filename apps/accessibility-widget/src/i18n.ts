@@ -5,6 +5,7 @@ const en = {
   closeWidget: 'Close assistance widget',
   changeLanguage: 'Change language',
   back: 'Back',
+  next: 'Next',
 
   welcomeTitle: 'Do you need assistance?',
   welcomeDescription: 'We can help you connect with a partner and a sign language translator.',
@@ -22,6 +23,11 @@ const en = {
   communicationMethod: 'Communication method',
   videoCall: 'Video call',
   startCall: 'Start video call',
+  genderTitle: 'Translator preference',
+  genderAny: 'No preference',
+  genderFemale: 'Female translator',
+  genderMale: 'Male translator',
+  genderLobbyNote: (label: string) => `Your preference: ${label}`,
 
   unavailableTitle: 'Assistance is not available right now',
   unavailableDescription:
@@ -67,6 +73,15 @@ const en = {
   leaveCallDescription: 'The call has not started yet. If you leave, it will be cancelled for the translator and the partner.',
   cancel: 'Cancel',
 
+  demoTitle: 'Demo: simulate',
+  demoPartnerLeaves: 'Partner leaves / drops',
+  demoTranslatorLeaves: 'Translator leaves / drops',
+  demoConnectionLost: 'My connection drops',
+  partnerLeftNotice: 'The call ended because the partner left or lost the connection.',
+  translatorLeftNotice: 'The call ended because the translator left or lost the connection.',
+  connectionLostNotice: 'The call ended because your connection was lost.',
+  cancelledTitle: 'The call was cancelled',
+
   endedTitle: 'Call ended',
   endedDescription: 'Thank you for using the assistance service.',
   rateCall: 'How would you rate this call?',
@@ -82,6 +97,7 @@ const ar: Translation = {
   closeWidget: 'إغلاق نافذة المساعدة',
   changeLanguage: 'تغيير اللغة',
   back: 'رجوع',
+  next: 'التالي',
 
   welcomeTitle: 'هل تحتاج إلى مساعدة؟',
   welcomeDescription: 'يمكننا مساعدتك في التواصل مع الشريك ومترجم لغة الإشارة.',
@@ -99,6 +115,11 @@ const ar: Translation = {
   communicationMethod: 'طريقة التواصل',
   videoCall: 'مكالمة فيديو',
   startCall: 'بدء مكالمة الفيديو',
+  genderTitle: 'تفضيل المترجم',
+  genderAny: 'لا يوجد تفضيل',
+  genderFemale: 'مترجمة',
+  genderMale: 'مترجم',
+  genderLobbyNote: (label: string) => `تفضيلك: ${label}`,
 
   unavailableTitle: 'المساعدة غير متاحة حالياً',
   unavailableDescription:
@@ -143,6 +164,15 @@ const ar: Translation = {
   leaveCallTitle: 'هل تريد المغادرة قبل بدء المكالمة؟',
   leaveCallDescription: 'لم تبدأ المكالمة بعد. إذا غادرت، فسيتم إلغاؤها للمترجم والشريك.',
   cancel: 'إلغاء',
+
+  demoTitle: 'عرض تجريبي: محاكاة',
+  demoPartnerLeaves: 'الشريك يغادر / ينقطع اتصاله',
+  demoTranslatorLeaves: 'المترجم يغادر / ينقطع اتصاله',
+  demoConnectionLost: 'ينقطع اتصالي',
+  partnerLeftNotice: 'انتهت المكالمة لأن الشريك غادر أو انقطع اتصاله.',
+  translatorLeftNotice: 'انتهت المكالمة لأن المترجم غادر أو انقطع اتصاله.',
+  connectionLostNotice: 'انتهت المكالمة لأن اتصالك انقطع.',
+  cancelledTitle: 'تم إلغاء المكالمة',
 
   endedTitle: 'انتهت المكالمة',
   endedDescription: 'شكراً لاستخدام خدمة المساعدة.',

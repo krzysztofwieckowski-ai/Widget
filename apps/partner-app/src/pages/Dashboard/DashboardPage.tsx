@@ -27,7 +27,8 @@ type DashboardPageProps = {
   /** The last simulated call was not routed because the partner is not Available. */
   callNotRouted: boolean;
   history: CallRecord[];
-  endedCall: CallRecord | null;
+  /** Banner after a call that was cancelled in the lobby or ended because someone left or dropped. */
+  endedNotice: string | null;
   onDismissEndedCall: () => void;
   onNavigate: (page: Page) => void;
 };
@@ -52,7 +53,7 @@ export default function DashboardPage({
   notificationsBlocked,
   callNotRouted,
   history,
-  endedCall,
+  endedNotice,
   onDismissEndedCall,
   onNavigate,
 }: DashboardPageProps) {
@@ -66,10 +67,10 @@ export default function DashboardPage({
         {t.dashboardTitle}
       </h1>
 
-      {/* Only a call cancelled from the lobby gets a message; finished and declined calls do not. */}
-      {endedCall?.outcome === 'CANCELLED' && (
+      {/* Only a call cancelled from the lobby, or cut short by someone leaving, gets a message. */}
+      {endedNotice && (
         <Notice onDismiss={onDismissEndedCall} dismissLabel={t.dismiss}>
-          {t.callCancelledNotice}
+          {endedNotice}
         </Notice>
       )}
 

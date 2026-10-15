@@ -6,22 +6,22 @@ type HomePageProps = {
   t: Translation;
   name: string;
   available: boolean;
-  /** True after the translator left a call before it started. */
-  showCancelledNotice: boolean;
+  /** Message after a call that was left before it started, or ended because someone left or dropped. */
+  notice: string | null;
   onDismissNotice: () => void;
   onStartCall: () => void;
 };
 
-export default function HomePage({ t, name, available, showCancelledNotice, onDismissNotice, onStartCall }: HomePageProps) {
+export default function HomePage({ t, name, available, notice, onDismissNotice, onStartCall }: HomePageProps) {
   return (
     <section className="page" aria-labelledby="home-title">
       <h1 id="home-title" className="page-title">
         {t.welcome} {name}
       </h1>
 
-      {showCancelledNotice && (
+      {notice && (
         <Notice onDismiss={onDismissNotice} dismissLabel={t.dismiss}>
-          {t.callCancelledNotice}
+          {notice}
         </Notice>
       )}
 

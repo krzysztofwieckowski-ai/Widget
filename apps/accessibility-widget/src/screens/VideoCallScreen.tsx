@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Translation } from '../i18n';
+import type { CallEndReason, TranslatorGender } from '../types';
 import ParticipantTile, { type ParticipantState } from '../components/ParticipantTile';
 import CallControls from '../components/CallControls';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -13,6 +14,10 @@ type Props = {
   /** The customer leaves before everyone joined: no call is started. */
   onLeave: () => void;
   onUnavailable: () => void;
+  /** Someone else left or dropped, or this connection was lost: the call ends for everyone. */
+  onCallDropped: (result: { started: boolean; reason: CallEndReason }) => void;
+  /** Optional translator preference from the request screen, shown in the lobby. */
+  gender: TranslatorGender;
 };
 
 /**
@@ -45,7 +50,15 @@ function formatDuration(totalSeconds: number) {
  * (searching → connecting → connected). The call only starts — timer running, "Connected" — once all three
  * are present.
  */
-export default function VideoCallScreen({ t, available, onEndCall, onLeave, onUnavailable }: Props) {
+export default function VideoCallScreen({
+  t,
+  available,
+  onEndCall,
+  onLeave,
+  onUnavailable,
+  onCallDropped,
+  gender,
+}: Props) {
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -96,6 +109,11 @@ export default function VideoCallScreen({ t, available, onEndCall, onLeave, onUn
   };
   const joinedCount = 1 + (translatorState === 'connected' ? 1 : 0) + (partnerState === 'connected' ? 1 : 0);
   const partnerFound = partnerState !== 'searching';
+
+  const genderLabel = { any: t.genderAny, female: t.genderFemale, male: t.genderMale }[gender];
+  const lobbyDetail = `${t.joinedCount(joinedCount, TOTAL_PARTICIPANTS)} · ${t.lobbyNote}${
+    gender === 'any' ? '' : ` · ${t.genderLobbyNote(genderLabel)}`
+  }`;
 
   const statusText = isStarted
     ? t.callSharedNote
@@ -149,6 +167,35 @@ export default function VideoCallScreen({ t, available, onEndCall, onLeave, onUn
         )}
       </div>
 
+      <div className="call-demo" role="group" aria-label={t.demoTitle}>
+        <span className="call-demo-title" aria-hidden="true">
+          {t.demoTitle}
+        </span>
+        <div className="call-demo-buttons">
+          <button
+            type="button"
+            className="call-demo-button"
+            onClick={() => onCallDropped({ started: isStarted, reason: 'PARTNER_LEFT' })}
+          >
+            {t.demoPartnerLeaves}
+          </button>
+          <button
+            type="button"
+            className="call-demo-button"
+            onClick={() => onCallDropped({ started: isStarted, reason: 'TRANSLATOR_LEFT' })}
+          >
+            {t.demoTranslatorLeaves}
+          </button>
+          <button
+            type="button"
+            className="call-demo-button"
+            onClick={() => onCallDropped({ started: isStarted, reason: 'CONNECTION_LOST' })}
+          >
+            {t.demoConnectionLost}
+          </button>
+        </div>
+      </div>
+
       <div className="call-stage">
         {/* Lobby status in the middle of the cameras, where the customer is looking.
             Visual only: the same text is announced by the live region below. */}
@@ -160,7 +207,7 @@ export default function VideoCallScreen({ t, available, onEndCall, onLeave, onUn
               <p className="call-overlay-text">
                 {isStarted
                   ? t.callSharedNote
-                  : `${t.joinedCount(joinedCount, TOTAL_PARTICIPANTS)} · ${t.lobbyNote}`}
+                  : lobbyDetail}
               </p>
             </div>
           </div>

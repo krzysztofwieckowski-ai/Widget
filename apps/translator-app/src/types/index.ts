@@ -28,10 +28,15 @@ export type CallRecord = {
   outcome: CallOutcome;
 };
 
+/** Why a call ended without the translator ending it. Triggered by the demo buttons on the call screen. */
+export type CallEndReason = 'USER_LEFT' | 'PARTNER_LEFT' | 'CONNECTION_LOST';
+
 export type CallResult = {
   /** True once all three people were in the room. */
   started: boolean;
   durationSeconds: number;
+  /** Set when the call ended because the user or the partner left or dropped, or the translator's own connection dropped. */
+  endedBy?: CallEndReason;
 };
 
 export type Translator = LocalizedName & {

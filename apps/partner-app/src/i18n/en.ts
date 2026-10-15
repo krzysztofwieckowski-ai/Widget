@@ -73,6 +73,9 @@ export const en = {
   callCancelledNotice: 'You left before the call started. It was added to your call history as cancelled.',
   callDeclinedNotice: 'You declined the call. It was added to your call history as declined.',
   dismiss: 'Dismiss',
+  userLeftNotice: 'The call ended because the user left or lost the connection.',
+  translatorLeftNotice: 'The call ended because the translator left or lost the connection.',
+  connectionLostNotice: 'The call ended because your connection was lost.',
 
   // Call
   callTitle: '3-Way Call',
@@ -114,6 +117,10 @@ export const en = {
   leaveCallTitle: 'Leave before the call starts?',
   leaveCallDescription: 'The call has not started yet. If you leave, it will be cancelled for the user.',
   cancel: 'Cancel',
+  demoTitle: 'Demo: simulate',
+  demoUserLeaves: 'User leaves / drops',
+  demoTranslatorLeaves: 'Translator leaves / drops',
+  demoConnectionLost: 'My connection drops',
 
   // History
   historyTitle: 'Call history',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { IncomingCall, Language, Partner, TranslatorState } from '../../types';
+import type { CallEndReason, IncomingCall, Language, Partner, TranslatorState } from '../../types';
 import type { Translation } from '../../i18n';
 import {
   mockTranslator,
@@ -14,8 +14,11 @@ import CallControls from '../../components/CallControls/CallControls';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import { AccessibilityIcon, CheckCircleIcon, HeadsetIcon, TranslatorIcon } from '../../components/icons';
 
-/** `started: false` = the partner left the lobby before every role joined. */
-export type CallResult = { started: boolean; durationSeconds: number };
+/**
+ * `started: false` = the call ended in the lobby, before every role joined.
+ * `endedBy` is set when the partner did not end it: the user or the translator left, or the partner's connection dropped.
+ */
+export type CallResult = { started: boolean; durationSeconds: number; endedBy?: CallEndReason };
 
 type CallPageProps = {
   t: Translation;
@@ -74,6 +77,8 @@ export default function CallPage({ t, language, partner, companyName, call, onEn
     const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(id);
   }, [isStarted]);
+
+  const finish = (endedBy?: CallEndReason) => onEndCall({ started: isStarted, durationSeconds: seconds, endedBy });
 
   const translatorName = displayName(mockTranslator, language);
   const translatorLanguages = mockTranslator.languages.map((l) => t.callLanguages[l]).join(' / ');
@@ -136,6 +141,23 @@ export default function CallPage({ t, language, partner, companyName, call, onEn
           ) : (
             <p className="call-timer call-timer--waiting">{t.callNotStarted}</p>
           )}
+        </div>
+
+        <div className="call-demo" role="group" aria-label={t.demoTitle}>
+          <span className="call-demo-title" aria-hidden="true">
+            {t.demoTitle}
+          </span>
+          <div className="call-demo-buttons">
+            <button type="button" className="call-demo-button" onClick={() => finish('USER_LEFT')}>
+              {t.demoUserLeaves}
+            </button>
+            <button type="button" className="call-demo-button" onClick={() => finish('TRANSLATOR_LEFT')}>
+              {t.demoTranslatorLeaves}
+            </button>
+            <button type="button" className="call-demo-button" onClick={() => finish('CONNECTION_LOST')}>
+              {t.demoConnectionLost}
+            </button>
+          </div>
         </div>
 
         <div className="call-stage">
@@ -233,7 +255,7 @@ export default function CallPage({ t, language, partner, companyName, call, onEn
         cancelLabel={t.cancel}
         confirmLabel={isStarted ? t.endCall : t.leaveCall}
         onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => onEndCall({ started: isStarted, durationSeconds: seconds })}
+        onConfirm={() => finish()}
       />
     </section>
   );

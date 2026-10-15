@@ -6,8 +6,8 @@ import { HeadsetIcon, TranslatorIcon, PlusIcon, VideoIcon } from '../components/
 type Props = { t: Translation; onBack: () => void; onStartCall: () => void };
 
 /**
- * Explains the fixed assistance model. Nothing here is selectable:
- * the partner and the translator always come together. "Start video call" takes the customer to the call page.
+ * Explains the fixed assistance model. Nothing here is selectable: the partner and the translator always come
+ * together (the optional translator preference is chosen on the first screen). "Start video call" takes the customer to the call page.
  */
 export default function AssistanceRequestScreen({ t, onBack, onStartCall }: Props) {
   return (

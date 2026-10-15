@@ -6,9 +6,10 @@
  * The page gets these query parameters:
  *   lang       – language chosen in the widget ("ar" | "en")
  *   returnUrl  – where to send the customer when the call is cancelled or finished
+ *   gender     – translator preference ("female" | "male"); omitted when the customer has no preference
  *   scenario   – demo switch forwarded as is (e.g. "unavailable", see demoScenario.ts)
  */
-import type { Language } from './types';
+import type { Language, TranslatorGender } from './types';
 import { isEmbedded } from './hostBridge';
 
 export const CALL_PAGE_PATH = '/call';
@@ -19,18 +20,19 @@ function getReturnUrl(): string {
   return document.referrer || window.location.origin + '/';
 }
 
-export function buildCallPageUrl(language: Language): string {
+export function buildCallPageUrl(language: Language, gender: TranslatorGender = 'any'): string {
   const url = new URL(CALL_PAGE_PATH, window.location.origin);
   url.searchParams.set('lang', language);
   url.searchParams.set('returnUrl', getReturnUrl());
+  if (gender !== 'any') url.searchParams.set('gender', gender);
   const scenario = new URLSearchParams(window.location.search).get('scenario');
   if (scenario) url.searchParams.set('scenario', scenario);
   return url.toString();
 }
 
 /** Takes the whole browser tab (not only the iframe) to the call page. */
-export function goToCallPage(language: Language) {
-  const url = buildCallPageUrl(language);
+export function goToCallPage(language: Language, gender: TranslatorGender = 'any') {
+  const url = buildCallPageUrl(language, gender);
   if (!isEmbedded) {
     window.location.assign(url);
     return;
@@ -55,4 +57,8 @@ export function parseReturnUrl(value: string | null): string {
     }
   }
   return window.location.origin + '/';
+}
+
+export function parseGender(value: string | null): TranslatorGender {
+  return value === 'female' || value === 'male' ? value : 'any';
 }

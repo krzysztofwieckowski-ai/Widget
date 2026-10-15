@@ -160,6 +160,15 @@ export function StarIcon({ filled, ...props }: IconProps & { filled: boolean }) 
   );
 }
 
+export function InfoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 11v5M12 7.5v.5" />
+    </Icon>
+  );
+}
+
 export function ClockIcon(props: IconProps) {
   return (
     <Icon {...props}>

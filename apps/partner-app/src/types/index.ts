@@ -10,58 +10,88 @@ export type CallLanguage = 'Arabic' | 'English';
 export type CallEndReason = 'USER_LEFT' | 'TRANSLATOR_LEFT' | 'CONNECTION_LOST';
 
 /** Screens shown after login. There is no router: the current page is plain React state. */
-export type Page = 'dashboard' | 'call' | 'callEnded' | 'history' | 'profile';
+export type Page = 'dashboard' | 'call' | 'callEnded' | 'history';
 
 /** Admin panel screens. */
-export type AdminPage = 'companies' | 'new-company' | 'company' | 'statistics';
+export type AdminPage = 'companies' | 'new-company' | 'company' | 'translators-report' | 'providers';
 
-/**
- * The company's contact person. The monthly call report goes to them (mock: nothing is really sent), and so do
- * the consultants' access details, which they pass on.
- */
-export interface ReportSettings {
-  contactName: string;
-  contactEmail: string;
-  /** When true, the report for the previous calendar month is sent automatically on the 1st of every month. */
-  monthly: boolean;
+/** Working hours of an establishment (MWA-721). Times are KSA time (Riyadh, GMT+3). */
+export type WorkingHours =
+  | { mode: 'FULL_TIME' }
+  | {
+      mode: 'SCHEDULED';
+      /** Days of the week, 0 = Sunday … 6 = Saturday. */
+      days: number[];
+      /** 24-hour "HH:mm"; one time range for all selected days. */
+      from: string;
+      to: string;
+    };
+
+/** Establishment address (MWA-718, fields as in IMS). */
+export interface Address {
+  region: string;
+  city: string;
+  district: string;
+  street: string;
+  buildingNumber: string;
+  secondaryNumber?: string;
+  postalCode: string;
 }
 
-/** Days and hours when a company's Partner takes assistance calls. Times are Riyadh time (GMT+3). */
-export interface AvailabilityHours {
-  /** Days of the week, 0 = Sunday … 6 = Saturday. */
-  days: number[];
-  /** 24-hour "HH:mm". */
-  start: string;
-  end: string;
+/** Person responsible on the establishment side (MWA-718). */
+export interface ResponsiblePerson {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
 }
 
-/** A partner company (e.g. a bank). Its key links the company's PWD widget to it. */
+/** An establishment (e.g. a bank branch). Its widget key links the establishment's widget to it (MWA-720). */
 export interface Company {
   id: string;
   name: string;
-  /** Mock-only: Arabic name for seeded companies; companies added by the admin have one name. */
+  /** Mock-only: Arabic name for seeded establishments; establishments added by the admin have one name. */
   nameAr?: string;
+  laborOfficeId: string;
+  sequenceNumber: string;
+  website: string;
+  unn?: string;
+  address: Address;
+  responsible: ResponsiblePerson;
+  /** Widget key (public; it only identifies the establishment). */
   key: string;
   createdAt: string;
-  /** False = deactivated by the admin: its consultants cannot sign in. Data and call history are kept. */
+  /** False = deactivated by the admin (MWA-715): its Partners cannot use the panel, the widget is unavailable. */
   active: boolean;
-  /** When the company's Partner is available for assistance calls; set by the admin on the company page. */
-  availability: AvailabilityHours;
-  /** Contact for the monthly call report; set by the admin on the company page. */
-  reportSettings?: ReportSettings;
+  workingHours: WorkingHours;
 }
 
-/** A person assigned by the admin to a partner company; signs in to the Partner Portal. */
+/** Data the admin enters in the establishment form (add and edit). */
+export type EstablishmentInput = Omit<Company, 'id' | 'key' | 'createdAt' | 'active' | 'workingHours' | 'nameAr'>;
+
+/** A Partner of an establishment; signs in to the Partner panel. Created by the admin (MWA-672). */
 export interface Consultant {
   id: string;
+  /** Full name, kept in sync with firstName + lastName. */
   name: string;
   /** Mock-only: the same name written in Arabic, shown when the app is in Arabic. */
   nameAr?: string;
+  firstName: string;
+  lastName: string;
   email: string;
+  /** E.164, e.g. +966501234567. */
+  phone: string;
   companyId: string;
-  /** ISO date-time of when the admin last sent this consultant's access details (mock: nothing is really sent). */
-  accessSentAt?: string;
+  /** True once the Partner set a password via the invitation link. */
+  passwordSet: boolean;
+  /** ISO date-time of the latest invitation (the link is valid for 48 h). */
+  invitationSentAt: string;
+  /** Deactivated by the admin (MWA-715). */
+  deactivated: boolean;
 }
+
+/** Partner status on the list (MWA-712). */
+export type PartnerAccountStatus = 'INVITED' | 'LINK_EXPIRED' | 'ACTIVE' | 'DEACTIVATED';
 
 /** The consultant signed in to the Partner Portal, with their live availability. */
 export interface Partner extends Consultant {
@@ -89,19 +119,19 @@ export interface Translator {
  */
 export type TranslatorState = 'searching' | 'connecting' | 'connected';
 
-export type CallOutcome = 'COMPLETED' | 'CANCELLED' | 'DECLINED';
+/** Call statuses as in MWA-723 / MWA-724 (final list in the video call epic). */
+export type CallOutcome = 'COMPLETED' | 'CANCELLED' | 'MISSED' | 'FAILED';
 
 export interface CallRecord {
   callId: string;
-  /** ISO date-time of when the call ended. */
+  /** ISO date-time of when the call started (KSA time in the demo data). */
   endedAt: string;
   companyId: string;
-  consultantId: string;
+  /** Empty for a call that no Partner took (Missed). */
+  consultantId?: string;
+  /** Partner name at the time of the call (the report does not change after an edit). */
+  partnerName?: string;
+  partnerNameAr?: string;
   durationSeconds: number;
-  /**
-   * COMPLETED = all three roles joined (a call never runs without a translator).
-   * CANCELLED = the partner left the lobby before everyone joined.
-   * DECLINED  = the partner declined the incoming call.
-   */
   outcome: CallOutcome;
 }

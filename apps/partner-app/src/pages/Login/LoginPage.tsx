@@ -1,112 +1,183 @@
 import { useState, type FormEvent } from 'react';
 import type { Language } from '../../types';
-import type { Translation } from '../../i18n';
+import type { MvpText } from '../../i18n';
 import type { LoginFailure } from '../../mock/partner';
-import LanguageSwitcher from '../../components/LanguageSwitcher/LanguageSwitcher';
-import { AccessibilityIcon, EyeIcon, EyeOffIcon } from '../../components/icons';
+import { AppLogo, EyeIcon, EyeOffIcon, TranslateIcon } from '../../components/icons';
 
 type LoginPageProps = {
-  t: Translation;
+  m: MvpText;
   language: Language;
   onLanguageChange: (language: Language) => void;
   /** Returns why the login is rejected, or null when it succeeds. */
-  onLogin: (login: string, password: string) => LoginFailure | null;
+  onLogin: (login: string, password: string) => { failure: LoginFailure; minutes?: number } | null;
 };
 
-/** Mock login: "admin" opens the Admin Panel, any other valid email the Partner Portal; any password. */
-export default function LoginPage({ t, language, onLanguageChange, onLogin }: LoginPageProps) {
+type View = 'login' | 'forgot' | 'forgot-sent';
+
+/** Login (MWA-638) and Forgot password (MWA-668). Mock: any password works. */
+export default function LoginPage({ m, language, onLanguageChange, onLogin }: LoginPageProps) {
+  const [view, setView] = useState<View>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [failure, setFailure] = useState<LoginFailure | null>(null);
-  const hasError = failure !== null;
+  const [error, setError] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+  const otherLanguage: Language = language === 'en' ? 'ar' : 'en';
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setFailure(onLogin(email, password));
+    const result = onLogin(email, password);
+    if (!result) return;
+    setError(result.failure === 'locked' ? m.loginLocked(result.minutes ?? 15) : m.loginError);
   }
-
-  const passwordToggleLabel = showPassword ? t.hidePassword : t.showPassword;
 
   return (
     <main className="login">
+      <div className="login-top">
+        <button
+          type="button"
+          className="navbar-action"
+          lang={otherLanguage}
+          aria-label={m.otherLanguageName}
+          onClick={() => onLanguageChange(otherLanguage)}
+        >
+          <TranslateIcon />
+          <span>{m.otherLanguage}</span>
+        </button>
+      </div>
+
       <div className="login-card">
-        <header className="login-header">
-          <span className="brand-mark" aria-hidden="true">
-            <AccessibilityIcon />
-          </span>
-          <span className="brand-text">
-            <span className="brand-title">{t.appName}</span>
-            <span className="brand-subtitle">{t.portalName}</span>
-          </span>
-          <LanguageSwitcher language={language} onChange={onLanguageChange} groupLabel={t.languageSwitcher} />
-        </header>
+        <div className="login-brand">
+          <AppLogo />
+          <span className="navbar-title">{m.partnerPortal}</span>
+        </div>
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <div>
-            <h1 className="login-title" tabIndex={-1} data-page-heading>
-              {t.loginTitle}
-            </h1>
-            <p className="muted">{t.loginDescription}</p>
-          </div>
-
-          {hasError && (
-            <p id="login-error" className="form-error" role="alert">
-              {failure === 'company-inactive' ? t.loginCompanyInactive : t.loginError}
-            </p>
-          )}
-
-          <div className="field">
-            <label htmlFor="email" className="field-label">
-              {t.email}
-            </label>
-            <input
-              id="email"
-              className="input"
-              type="email"
-              dir="ltr"
-              autoComplete="username"
-              value={email}
-              aria-invalid={hasError}
-              aria-describedby={hasError ? 'login-error' : undefined}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="password" className="field-label">
-              {t.password}
-            </label>
-            <div className="input-with-button">
-              <input
-                id="password"
-                className="input"
-                type={showPassword ? 'text' : 'password'}
-                dir="ltr"
-                autoComplete="current-password"
-                value={password}
-                aria-invalid={hasError}
-                aria-describedby={hasError ? 'login-error' : undefined}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-              <button
-                type="button"
-                className="input-button"
-                aria-label={passwordToggleLabel}
-                title={passwordToggleLabel}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((shown) => !shown)}
-              >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-              </button>
+        {view === 'login' && (
+          <form className="login-form" onSubmit={handleSubmit} noValidate>
+            <div>
+              <h1 className="login-title" tabIndex={-1} data-page-heading>
+                {m.loginTitle}
+              </h1>
+              <p className="muted">{m.loginDescription}</p>
             </div>
+
+            <div className={`form-field${error ? ' form-field--error' : ''}`}>
+              <label htmlFor="email" className="form-label">
+                {m.email}
+              </label>
+              <input
+                id="email"
+                className="text-input"
+                type="email"
+                dir="ltr"
+                autoComplete="username"
+                value={email}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'login-error' : undefined}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </div>
+
+            <div className={`form-field${error ? ' form-field--error' : ''}`}>
+              <label htmlFor="password" className="form-label">
+                {m.password}
+              </label>
+              <div className="input-with-button">
+                <input
+                  id="password"
+                  className="text-input"
+                  type={showPassword ? 'text' : 'password'}
+                  dir="ltr"
+                  autoComplete="current-password"
+                  value={password}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'login-error' : undefined}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="input-button"
+                  aria-pressed={showPassword}
+                  aria-label={showPassword ? m.hidePassword : m.showPassword}
+                  onClick={() => setShowPassword((shown) => !shown)}
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p id="login-error" className="form-error-text" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className="button button--primary button--full">
+              {m.loginTitle}
+            </button>
+            <button type="button" className="text-button login-forgot" onClick={() => setView('forgot')}>
+              {m.forgotPassword}
+            </button>
+            <p className="form-hint">{m.loginHintDemo}</p>
+          </form>
+        )}
+
+        {view === 'forgot' && (
+          <form
+            className="login-form"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              setResent(false);
+              setView('forgot-sent');
+            }}
+          >
+            <div>
+              <h1 className="login-title" tabIndex={-1} data-page-heading>
+                {m.forgotTitle}
+              </h1>
+              <p className="muted">{m.forgotDescription}</p>
+            </div>
+            <div className="form-field">
+              <label htmlFor="forgot-email" className="form-label">
+                {m.email}
+              </label>
+              <input
+                id="forgot-email"
+                className="text-input"
+                type="email"
+                dir="ltr"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </div>
+            <button type="submit" className="button button--primary button--full">
+              {m.sendResetLink}
+            </button>
+            <button type="button" className="text-button login-forgot" onClick={() => setView('login')}>
+              {m.backToLogin}
+            </button>
+          </form>
+        )}
+
+        {view === 'forgot-sent' && (
+          <div className="login-form">
+            <h1 className="login-title" tabIndex={-1} data-page-heading>
+              {m.forgotTitle}
+            </h1>
+            <p className="inline-info" role="status">
+              {m.forgotConfirmation}
+            </p>
+            <p className="muted">{m.forgotSpamHint}</p>
+            {resent && <p className="muted small">{m.emailResent}</p>}
+            <button type="button" className="button button--ghost button--full" onClick={() => setResent(true)}>
+              {m.resendEmail}
+            </button>
+            <button type="button" className="text-button login-forgot" onClick={() => setView('login')}>
+              {m.backToLogin}
+            </button>
           </div>
-
-          <button type="submit" className="button button--primary button--full">
-            {t.loginButton}
-          </button>
-
-        </form>
+        )}
       </div>
     </main>
   );

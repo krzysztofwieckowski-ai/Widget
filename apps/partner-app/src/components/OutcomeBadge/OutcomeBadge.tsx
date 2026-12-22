@@ -1,32 +1,15 @@
 import type { CallOutcome } from '../../types';
-import type { Translation } from '../../i18n';
-import { CheckCircleIcon, CloseIcon, PhoneEndIcon } from '../icons';
+import type { MvpText } from '../../i18n';
+import Pill, { type PillTone } from '../Pill/Pill';
 
-type OutcomeBadgeProps = { t: Translation; outcome: CallOutcome };
+const TONES: Record<CallOutcome, PillTone> = {
+  COMPLETED: 'green',
+  CANCELLED: 'grey',
+  MISSED: 'amber',
+  FAILED: 'red',
+};
 
-/** Icon + text per outcome, so the result is never conveyed by colour alone. */
-export default function OutcomeBadge({ t, outcome }: OutcomeBadgeProps) {
-  switch (outcome) {
-    case 'COMPLETED':
-      return (
-        <span className="outcome-badge">
-          <CheckCircleIcon />
-          {t.completed}
-        </span>
-      );
-    case 'CANCELLED':
-      return (
-        <span className="outcome-badge outcome-badge--muted">
-          <CloseIcon />
-          {t.cancelled}
-        </span>
-      );
-    case 'DECLINED':
-      return (
-        <span className="outcome-badge outcome-badge--declined">
-          <PhoneEndIcon />
-          {t.declined}
-        </span>
-      );
-  }
+/** Call status pill (Completed / Cancelled / Missed / Failed). */
+export default function OutcomeBadge({ m, outcome }: { m: MvpText; outcome: CallOutcome }) {
+  return <Pill tone={TONES[outcome]}>{m.outcomes[outcome]}</Pill>;
 }

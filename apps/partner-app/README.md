@@ -1,5 +1,13 @@
 # Partner App — Frontend POC
 
+> **Update 22.12.2026 – MVP panels.** The Admin panel and the Partner panel now follow the MVP tickets
+> (epics MWA-639, MWA-640, MWA-729) and the FE drafts of 22.12: new navbar and light theme,
+> establishments (list, form, establishment page with Details / Working hours / Partners / Reports / Widget installation),
+> Mowaamah app section (Translators report, Translators and volunteers), Partner dashboard with the
+> „Start receiving calls?” modal, call history of the establishment, login lock and Forgot password.
+> Demo logins: `admin` (Admin panel), `partner` (Partner panel as Abdullah Al-Shehri, Al Rawdah Bank). Any password.
+> The sections below describe the earlier PoC and are partly out of date.
+
 The partner's (employee's) side of the 3-Way Call product: log in, receive an accessibility call,
 join it, bring in a translator, end the call and see it in the history.
 

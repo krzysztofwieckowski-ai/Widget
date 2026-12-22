@@ -1,57 +1,72 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AdminPage, AvailabilityHours, CallRecord, Company, Consultant, Language, ReportSettings } from '../../types';
-import type { Translation } from '../../i18n';
-import Header from '../../components/Header/Header';
-import { BuildingIcon, ChartIcon } from '../../components/icons';
-import CompaniesPage from './Companies/CompaniesPage';
-import CompanyPage from './Company/CompanyPage';
-import NewCompanyPage from './NewCompany/NewCompanyPage';
-import StatisticsPage from './Statistics/StatisticsPage';
+import type {
+  AdminPage,
+  CallRecord,
+  Company,
+  Consultant,
+  EstablishmentInput,
+  Language,
+  WorkingHours,
+} from '../../types';
+import type { MvpText } from '../../i18n';
+import Navbar from '../../components/Navbar/Navbar';
+import { ChevronBackIcon } from '../../components/icons';
+import EstablishmentsPage from './Establishments/EstablishmentsPage';
+import EstablishmentForm from './Establishments/EstablishmentForm';
+import EstablishmentPage from './Establishment/EstablishmentPage';
+import type { PartnerInput } from './Establishment/PartnersSection';
+import TranslatorsReportPage from './Mowaamah/TranslatorsReportPage';
+import ProvidersPage from './Mowaamah/ProvidersPage';
+
+type NavKey = 'companies' | 'translators-report' | 'providers';
 
 type AdminAppProps = {
-  t: Translation;
+  m: MvpText;
   language: Language;
   onLanguageChange: (language: Language) => void;
   companies: Company[];
   consultants: Consultant[];
   calls: CallRecord[];
-  /** Returns the new company so the admin can be taken straight to it. */
-  onCreateCompany: (name: string) => Company;
-  onAssignConsultant: (consultant: Omit<Consultant, 'id'>) => void;
-  onRemoveConsultant: (consultantId: string) => void;
-  onSaveReportSettings: (companyId: string, settings: ReportSettings | undefined) => void;
-  onSendAccessDetails: (consultantId: string) => void;
-  onSetCompanyActive: (companyId: string, active: boolean) => void;
-  onSaveAvailability: (companyId: string, hours: AvailabilityHours) => void;
+  onCreateEstablishment: (input: EstablishmentInput) => Company;
+  onUpdateEstablishment: (id: string, input: EstablishmentInput) => void;
+  onSetEstablishmentActive: (id: string, active: boolean) => void;
+  onSaveWorkingHours: (id: string, hours: WorkingHours) => void;
+  onAddPartner: (companyId: string, input: PartnerInput) => void;
+  onUpdatePartner: (id: string, input: PartnerInput) => void;
+  onResendInvitation: (id: string) => void;
+  onSetPartnerDeactivated: (id: string, deactivated: boolean) => void;
   onLogout: () => void;
   onAnnounce: (message: string) => void;
 };
 
-/** Admin panel: partner companies (with their consultants and widget key) and call statistics. */
+/**
+ * Admin panel (epic MWA-640): establishments (list, add, establishment page with its sections)
+ * and the Mowaamah app section (translators report, translators and volunteers).
+ */
 export default function AdminApp({
-  t,
+  m,
   language,
   onLanguageChange,
   companies,
   consultants,
   calls,
-  onCreateCompany,
-  onAssignConsultant,
-  onRemoveConsultant,
-  onSaveReportSettings,
-  onSendAccessDetails,
-  onSetCompanyActive,
-  onSaveAvailability,
+  onCreateEstablishment,
+  onUpdateEstablishment,
+  onSetEstablishmentActive,
+  onSaveWorkingHours,
+  onAddPartner,
+  onUpdatePartner,
+  onResendInvitation,
+  onSetPartnerDeactivated,
   onLogout,
   onAnnounce,
 }: AdminAppProps) {
   const [page, setPage] = useState<AdminPage>('companies');
   const [companyId, setCompanyId] = useState<string | null>(null);
-  const [createdCompanyId, setCreatedCompanyId] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
   const isFirstRender = useRef(true);
 
-  // Move focus to the new page heading on every page change (not on the first render after login,
-  // which App already handles).
+  // Move focus to the new page heading on every page change (App handles the first render after login).
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -60,91 +75,137 @@ export default function AdminApp({
     document.querySelector<HTMLElement>('[data-page-heading]')?.focus();
   }, [page, companyId]);
 
-  function navigate(next: 'companies' | 'statistics') {
+  function navigate(next: NavKey) {
     setPage(next);
     setCompanyId(null);
-    setCreatedCompanyId(null);
+    setFlash(null);
   }
 
   function openCompany(id: string) {
     setCompanyId(id);
     setPage('company');
-    setCreatedCompanyId(null);
+    setFlash(null);
   }
 
-  function createCompany(name: string) {
-    const company = onCreateCompany(name);
-    openCompany(company.id);
-    setCreatedCompanyId(company.id);
+  function showFlash(message: string) {
+    setFlash(message);
+    onAnnounce(message);
   }
 
   const company = companies.find((c) => c.id === companyId);
+  const navKey: NavKey = page === 'company' || page === 'new-company' ? 'companies' : (page as NavKey);
 
   function renderPage() {
     if (page === 'new-company') {
       return (
-        <NewCompanyPage t={t} companies={companies} onCreate={createCompany} onCancel={() => navigate('companies')} />
+        <div className="page">
+          <button type="button" className="back-link" onClick={() => navigate('companies')}>
+            <ChevronBackIcon />
+            {m.backToList}
+          </button>
+          <h1 className="page-title" tabIndex={-1} data-page-heading>
+            {m.newEstablishment}
+          </h1>
+          <section className="panel">
+            <EstablishmentForm
+              m={m}
+              companies={companies}
+              onCancel={() => navigate('companies')}
+              onSubmit={(input) => {
+                const created = onCreateEstablishment(input);
+                openCompany(created.id);
+                showFlash(m.establishmentCreated(created.name));
+              }}
+            />
+          </section>
+        </div>
       );
     }
-    if (page === 'company' && company) {
+    if (page === 'company') {
+      if (!company) {
+        return (
+          <div className="page">
+            <h1 className="page-title" tabIndex={-1} data-page-heading>
+              {m.notFound}
+            </h1>
+            <button type="button" className="back-link" onClick={() => navigate('companies')}>
+              <ChevronBackIcon />
+              {m.backToList}
+            </button>
+          </div>
+        );
+      }
       return (
-        <CompanyPage
+        <EstablishmentPage
           key={company.id}
-          t={t}
+          m={m}
           language={language}
           company={company}
           companies={companies}
           consultants={consultants}
           calls={calls}
-          justCreated={createdCompanyId === company.id}
+          flash={flash}
+          onDismissFlash={() => setFlash(null)}
           onBack={() => navigate('companies')}
-          onAssignConsultant={onAssignConsultant}
-          onRemoveConsultant={onRemoveConsultant}
-          onSaveReportSettings={onSaveReportSettings}
-          onSendAccessDetails={onSendAccessDetails}
-          onSetActive={onSetCompanyActive}
-          onSaveAvailability={onSaveAvailability}
+          onUpdate={(input) => {
+            onUpdateEstablishment(company.id, input);
+            showFlash(m.establishmentSaved);
+          }}
+          onSetActive={(active) => {
+            onSetEstablishmentActive(company.id, active);
+            showFlash(active ? m.establishmentReactivated(company.name) : m.establishmentDeactivated(company.name));
+          }}
+          onSaveWorkingHours={(hours) => {
+            onSaveWorkingHours(company.id, hours);
+            showFlash(m.workingHoursSaved);
+          }}
+          onAddPartner={(input) => {
+            onAddPartner(company.id, input);
+            showFlash(m.invitationSent(input.email));
+          }}
+          onUpdatePartner={(id, input) => {
+            onUpdatePartner(id, input);
+            showFlash(m.partnerSaved(`${input.firstName} ${input.lastName}`));
+          }}
+          onResendInvitation={(id) => {
+            onResendInvitation(id);
+            showFlash(m.invitationSent(consultants.find((c) => c.id === id)?.email ?? ''));
+          }}
+          onSetPartnerDeactivated={(id, deactivated) => {
+            onSetPartnerDeactivated(id, deactivated);
+            const name = consultants.find((c) => c.id === id)?.name ?? '';
+            showFlash(deactivated ? m.partnerDeactivated(name) : m.partnerReactivated(name));
+          }}
           onAnnounce={onAnnounce}
         />
       );
     }
-    if (page === 'statistics') {
-      return (
-        <StatisticsPage
-          t={t}
-          language={language}
-          companies={companies}
-          calls={calls}
-          onOpenCompany={openCompany}
-        />
-      );
-    }
+    if (page === 'translators-report') return <TranslatorsReportPage m={m} language={language} onAnnounce={onAnnounce} />;
+    if (page === 'providers') return <ProvidersPage m={m} language={language} />;
     return (
-      <CompaniesPage
-        t={t}
+      <EstablishmentsPage
+        m={m}
         language={language}
         companies={companies}
-        consultants={consultants}
-        calls={calls}
-        onAddCompany={() => setPage('new-company')}
-        onOpenCompany={openCompany}
+        onAdd={() => setPage('new-company')}
+        onOpen={openCompany}
       />
     );
   }
 
   return (
     <div className="app">
-      <Header
-        t={t}
+      <Navbar<NavKey>
+        m={m}
         language={language}
         onLanguageChange={onLanguageChange}
-        subtitle={t.adminPanel}
-        navItems={[
-          { key: 'companies' as const, label: t.navCompanies, icon: <BuildingIcon /> },
-          { key: 'statistics' as const, label: t.navStatistics, icon: <ChartIcon /> },
+        title={m.adminPanel}
+        items={[
+          { key: 'companies', label: m.navEstablishments },
+          { key: 'translators-report', label: m.navTranslatorsReport },
+          { key: 'providers', label: m.navProviders },
         ]}
-        // The company detail page belongs to "Companies".
-        currentKey={page === 'statistics' ? 'statistics' : 'companies'}
+        currentKey={navKey}
         onNavigate={navigate}
         onLogout={onLogout}
       />

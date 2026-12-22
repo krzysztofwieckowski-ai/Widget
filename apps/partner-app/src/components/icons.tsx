@@ -316,3 +316,80 @@ export function TrashIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** "文A" translate symbol shown next to the language switch in the navbar. */
+export function TranslateIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 5h8M8 3v2M10.5 5c-.6 3.4-2.9 6.2-6.5 8M6 8.5c1 1.9 2.7 3.4 5 4.3" />
+      <path d="M12.5 21l4-9 4 9M14 18h5" />
+    </Icon>
+  );
+}
+
+/** Four squares — establishment. */
+export function GridIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </Icon>
+  );
+}
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4.2-4.2" />
+    </Icon>
+  );
+}
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14" />
+    </Icon>
+  );
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+    </Icon>
+  );
+}
+
+export function MailIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="M4 7l8 6 8-6" />
+    </Icon>
+  );
+}
+
+export function PhoneIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" />
+    </Icon>
+  );
+}
+
+/** Mowaamah-style app mark: warm orange square with a green fold and a white tick. Decorative. */
+export function AppLogo({ className }: IconProps) {
+  return (
+    <svg className={['app-logo', className].filter(Boolean).join(' ')} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <rect x="2" y="2" width="44" height="44" rx="10" fill="#F4A73B" />
+      <path d="M2 30 L20 46 H12 A10 10 0 0 1 2 36 Z" fill="#E8792B" />
+      <path d="M46 6 V36 A10 10 0 0 1 36 46 H16 Z" fill="#3E9C67" />
+      <path d="M46 20 V36 A10 10 0 0 1 36 46 H30 Z" fill="#2B7A52" />
+      <path d="M11 24 L20 33 L39 12" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

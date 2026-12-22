@@ -1,8 +1,9 @@
-import type { CallLanguage, CallRecord, IncomingCall, Partner } from '../types';
+import type { CallLanguage, CallOutcome, CallRecord, IncomingCall, Partner } from '../types';
+import { initialConsultants } from './companies';
 
 let nextCallNumber = 1;
 
-/** Simulates a call request sent by the partner company's PWD widget (identified by its company key). */
+/** Simulates a call request sent by the establishment's widget (identified by its widget key). */
 export function createIncomingCall(partner: Partner, language: CallLanguage = 'Arabic'): IncomingCall {
   const callId = `CALL-${String(nextCallNumber).padStart(3, '0')}`;
   nextCallNumber += 1;
@@ -10,8 +11,8 @@ export function createIncomingCall(partner: Partner, language: CallLanguage = 'A
 }
 
 /**
- * Simulated routing: a consultant receives every call of their own company (no branches),
- * and only while they are available. No GPS / IP / location detection.
+ * Simulated routing: a Partner receives every call of their own establishment (no branches),
+ * and only while they are Available. No GPS / IP / location detection.
  */
 export function getRoutingResult(call: IncomingCall, partner: Partner) {
   if (call.companyId !== partner.companyId) return 'other-company' as const;
@@ -19,27 +20,54 @@ export function getRoutingResult(call: IncomingCall, partner: Partner) {
   return 'routed' as const;
 }
 
-const minutes = (m: number, s: number) => m * 60 + s;
+/** Days before today at a given KSA time, as a local ISO string (the demo treats local time as KSA). */
+function daysAgo(days: number, time: string) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  const [h, m] = time.split(':').map(Number);
+  date.setHours(h, m, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(h)}:${pad(m)}:00`;
+}
 
-/** Calls handled before this session (newest first), across companies, for history and statistics. */
-export const initialCallHistory: CallRecord[] = [
-  { callId: 'CALL-098', endedAt: '2026-10-06T09:14:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: minutes(8, 32), outcome: 'COMPLETED' },
-  { callId: 'CALL-097', endedAt: '2026-10-05T15:40:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: minutes(4, 15), outcome: 'COMPLETED' },
-  { callId: 'CALL-096', endedAt: '2026-10-05T11:02:00', companyId: 'company-001', consultantId: 'consultant-002', durationSeconds: minutes(12, 5), outcome: 'COMPLETED' },
-  { callId: 'CALL-095', endedAt: '2026-10-04T16:20:00', companyId: 'company-002', consultantId: 'consultant-003', durationSeconds: minutes(15, 20), outcome: 'COMPLETED' },
-  { callId: 'CALL-094', endedAt: '2026-10-04T10:41:00', companyId: 'company-002', consultantId: 'consultant-003', durationSeconds: minutes(9, 41), outcome: 'COMPLETED' },
-  { callId: 'CALL-093', endedAt: '2026-10-03T14:48:00', companyId: 'company-001', consultantId: 'consultant-002', durationSeconds: minutes(6, 48), outcome: 'COMPLETED' },
-  { callId: 'CALL-092', endedAt: '2026-10-03T09:58:00', companyId: 'company-002', consultantId: 'consultant-003', durationSeconds: minutes(3, 58), outcome: 'COMPLETED' },
-  { callId: 'CALL-091', endedAt: '2026-10-02T13:10:00', companyId: 'company-001', consultantId: 'consultant-002', durationSeconds: 0, outcome: 'CANCELLED' },
-  { callId: 'CALL-090', endedAt: '2026-10-02T08:30:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: 0, outcome: 'DECLINED' },
-  { callId: 'CALL-089', endedAt: '2026-10-01T12:12:00', companyId: 'company-002', consultantId: 'consultant-003', durationSeconds: minutes(11, 12), outcome: 'COMPLETED' },
-  { callId: 'CALL-088', endedAt: '2026-09-29T14:05:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: minutes(7, 20), outcome: 'COMPLETED' },
-  { callId: 'CALL-087', endedAt: '2026-09-25T10:30:00', companyId: 'company-002', consultantId: 'consultant-003', durationSeconds: minutes(5, 45), outcome: 'COMPLETED' },
-  { callId: 'CALL-086', endedAt: '2026-09-22T16:12:00', companyId: 'company-001', consultantId: 'consultant-002', durationSeconds: minutes(10, 2), outcome: 'COMPLETED' },
-  { callId: 'CALL-085', endedAt: '2026-09-18T09:40:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: 0, outcome: 'CANCELLED' },
-  { callId: 'CALL-084', endedAt: '2026-09-15T13:25:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: minutes(9, 10), outcome: 'COMPLETED' },
-  { callId: 'CALL-083', endedAt: '2026-09-11T11:50:00', companyId: 'company-002', consultantId: 'consultant-003', durationSeconds: minutes(13, 30), outcome: 'COMPLETED' },
-  { callId: 'CALL-082', endedAt: '2026-09-08T15:15:00', companyId: 'company-001', consultantId: 'consultant-002', durationSeconds: minutes(6, 5), outcome: 'COMPLETED' },
-  { callId: 'CALL-081', endedAt: '2026-09-04T10:05:00', companyId: 'company-001', consultantId: 'consultant-002', durationSeconds: 0, outcome: 'DECLINED' },
-  { callId: 'CALL-080', endedAt: '2026-09-02T12:45:00', companyId: 'company-001', consultantId: 'consultant-001', durationSeconds: minutes(11, 40), outcome: 'COMPLETED' },
+const seconds = (m: number, s: number) => m * 60 + s;
+
+type Seed = [days: number, time: string, company: string, consultant: string | null, duration: number, outcome: CallOutcome];
+
+const SEED: Seed[] = [
+  [0, '10:42', 'company-001', 'consultant-001', seconds(9, 12), 'COMPLETED'],
+  [1, '15:03', 'company-001', null, 0, 'MISSED'],
+  [1, '11:20', 'company-001', 'consultant-002', 0, 'CANCELLED'],
+  [2, '14:05', 'company-001', 'consultant-001', seconds(7, 20), 'COMPLETED'],
+  [2, '09:58', 'company-002', 'consultant-003', seconds(3, 58), 'COMPLETED'],
+  [3, '13:10', 'company-001', 'consultant-002', seconds(0, 41), 'FAILED'],
+  [4, '16:20', 'company-002', 'consultant-003', seconds(15, 20), 'COMPLETED'],
+  [5, '10:30', 'company-001', 'consultant-006', seconds(5, 45), 'COMPLETED'],
+  [6, '12:12', 'company-001', 'consultant-001', seconds(11, 12), 'COMPLETED'],
+  [8, '09:40', 'company-001', null, 0, 'MISSED'],
+  [9, '13:25', 'company-001', 'consultant-002', seconds(9, 10), 'COMPLETED'],
+  [11, '11:50', 'company-002', 'consultant-003', seconds(13, 30), 'COMPLETED'],
+  [12, '15:15', 'company-001', 'consultant-001', seconds(6, 5), 'COMPLETED'],
+  [14, '10:05', 'company-001', 'consultant-006', seconds(4, 15), 'COMPLETED'],
+  [16, '12:45', 'company-001', 'consultant-001', seconds(11, 40), 'COMPLETED'],
+  [18, '08:30', 'company-001', 'consultant-002', seconds(8, 32), 'COMPLETED'],
+  [21, '14:48', 'company-001', 'consultant-001', seconds(6, 48), 'COMPLETED'],
+  [24, '16:12', 'company-001', null, 0, 'MISSED'],
+  [27, '11:02', 'company-001', 'consultant-002', seconds(12, 5), 'COMPLETED'],
+  [30, '09:14', 'company-001', 'consultant-001', seconds(8, 2), 'COMPLETED'],
 ];
+
+/** Calls handled before this session (newest first), across establishments, for history and reports. */
+export const initialCallHistory: CallRecord[] = SEED.map(([days, time, companyId, consultantId, durationSeconds, outcome], index) => {
+  const consultant = initialConsultants.find((c) => c.id === consultantId);
+  return {
+    callId: `CALL-${String(198 - index).padStart(3, '0')}`,
+    endedAt: daysAgo(days, time),
+    companyId,
+    consultantId: consultant?.id,
+    partnerName: consultant?.name,
+    partnerNameAr: consultant?.nameAr,
+    durationSeconds,
+    outcome,
+  };
+});

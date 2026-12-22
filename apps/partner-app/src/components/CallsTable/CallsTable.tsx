@@ -1,0 +1,53 @@
+import type { CallRecord, Language } from '../../types';
+import type { MvpText } from '../../i18n';
+import { formatDateTime, formatShortDuration } from '../../utils/format';
+import OutcomeBadge from '../OutcomeBadge/OutcomeBadge';
+
+type CallsTableProps = { m: MvpText; language: Language; calls: CallRecord[]; caption: string };
+
+/**
+ * Calls of one establishment: date and time (KSA), call ID, Partner, duration, status (MWA-723, MWA-724).
+ * A Missed call has an empty Partner column; the Partner name is the one from the time of the call.
+ */
+export default function CallsTable({ m, language, calls, caption }: CallsTableProps) {
+  return (
+    <div className="table-wrap">
+      <table className="data-table">
+        <caption className="visually-hidden">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{m.dateTime}</th>
+            <th scope="col">{m.callId}</th>
+            <th scope="col">{m.partner}</th>
+            <th scope="col">{m.duration}</th>
+            <th scope="col">{m.status}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {calls.map((call) => {
+            const partnerName = language === 'ar' && call.partnerNameAr ? call.partnerNameAr : call.partnerName;
+            return (
+              <tr key={call.callId}>
+                <td>{formatDateTime(call.endedAt, language)}</td>
+                <td>
+                  <span dir="ltr">{call.callId}</span>
+                </td>
+                <td>{partnerName ?? <span className="muted" aria-label="—">{m.dash}</span>}</td>
+                <td>
+                  {call.durationSeconds > 0 ? (
+                    <span className="tabular">{formatShortDuration(call.durationSeconds, m)}</span>
+                  ) : (
+                    <span className="muted">{m.dash}</span>
+                  )}
+                </td>
+                <td>
+                  <OutcomeBadge m={m} outcome={call.outcome} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

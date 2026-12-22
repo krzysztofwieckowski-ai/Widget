@@ -4,61 +4,54 @@ import type {
   CallRecord,
   Company,
   Consultant,
+  EstablishmentInput,
   IncomingCall,
   Language,
   Page,
   Partner,
   PartnerStatus,
-  ReportSettings,
-  AvailabilityHours,
+  WorkingHours,
 } from './types';
-import { getDirection, translations } from './i18n';
+import { getDirection, mvpTranslations, translations } from './i18n';
 import { createIncomingCall, getRoutingResult, initialCallHistory } from './mock/calls';
-import {
-  createId,
-  DEFAULT_AVAILABILITY,
-  generateCompanyKey,
-  initialCompanies,
-  initialConsultants,
-} from './mock/companies';
+import { createId, DEFAULT_WORKING_HOURS, generateCompanyKey, initialCompanies, initialConsultants } from './mock/companies';
 import { authenticate, type LoginFailure } from './mock/partner';
 import { displayName } from './utils/format';
+import { formatWorkingHours, isWithinWorkingHours } from './utils/panel';
 import { RINGTONE_MAX_MS, startRingtone, stopRingtone, unlockAudio } from './utils/ringtone';
-import {
-  isNotificationBlocked,
-  requestNotificationPermission,
-  showIncomingCallNotification,
-} from './utils/systemNotification';
+import { requestNotificationPermission, showIncomingCallNotification } from './utils/systemNotification';
 import { useTabCallIndicator } from './hooks/useTabCallIndicator';
-import Header from './components/Header/Header';
-import { DashboardIcon, HistoryIcon, UserIcon } from './components/icons';
+import Navbar from './components/Navbar/Navbar';
+import StartReceivingModal from './components/StartReceivingModal/StartReceivingModal';
 import AdminApp from './pages/Admin/AdminApp';
+import type { PartnerInput } from './pages/Admin/Establishment/PartnersSection';
 import LoginPage from './pages/Login/LoginPage';
 import DashboardPage from './pages/Dashboard/DashboardPage';
 import CallPage, { type CallResult } from './pages/Call/CallPage';
 import CallEndedPage from './pages/CallEnded/CallEndedPage';
 import HistoryPage from './pages/History/HistoryPage';
-import ProfilePage from './pages/Profile/ProfilePage';
 
 const LANGUAGE_STORAGE_KEY = 'partner-app:language';
 
-/** Delay of the "Simulate in 5 s" demo button, so testers can switch to another tab first. */
-const SIMULATE_DELAY_S = 5;
+/** Login lock (MWA-641): 5 failed attempts within 1 hour lock the account for 15 minutes. */
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
 
 function getInitialLanguage(): Language {
-  return localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'ar' ? 'ar' : 'en';
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'ar' ? 'ar' : 'en';
+  } catch {
+    return 'en';
+  }
 }
 
 /**
- * Two roles share this app and its in-memory data (companies, consultants, call history):
- * - admin ("admin" + any password): manages partner companies, their consultants and sees statistics;
- * - consultant (any other email): the Partner Portal below.
+ * Two roles share this app and its in-memory data (establishments, Partners, call history):
+ * - Admin ("admin" + any password): Admin panel (epic MWA-640);
+ * - Partner ("partner" or a Partner's e-mail): Partner panel (epic MWA-729).
  *
- * Partner Portal flow: login → dashboard → (simulate) incoming call → join → lobby (translator joins automatically)
- *       → call starts with all 3 roles → end → dashboard → history
- *
+ * Partner flow: login → "Start receiving calls?" → dashboard → (simulate) incoming call → join → call → history.
  * Everything is local React state; there is no backend and no router.
- * Language is separate state (persisted in localStorage), so switching it never resets the flow.
  */
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
@@ -75,31 +68,30 @@ export default function App() {
   const [callNotRouted, setCallNotRouted] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [isRinging, setIsRinging] = useState(false);
-  const [isCallPending, setIsCallPending] = useState(false);
+  const [startModal, setStartModal] = useState<{ connectionLost: boolean } | null>(null);
+  const failedLogins = useRef<Record<string, { count: number; lockedUntil?: number }>>({});
 
   const isFirstRender = useRef(true);
-  const pendingCallTimeout = useRef<number | null>(null);
   const callNotification = useRef<Notification | null>(null);
   const t = translations[language];
-
-  // A delayed simulated call must use the partner status and language at delivery time, not at click time.
-  const latest = useRef({ partner, t, companies, language });
-  latest.current = { partner, t, companies, language };
+  const m = mvpTranslations[language];
 
   // Language and text direction apply to the whole document, so the entire layout mirrors in Arabic.
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = getDirection(language);
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // Storage is a convenience only.
+    }
   }, [language]);
 
-  // A waiting call shows in the browser tab itself (title + favicon), so it is noticeable from another tab.
   useTabCallIndicator(incomingCall !== null, {
-    baseTitle: `${t.appName} · ${isAdmin ? t.adminPanel : t.portalName}`,
+    baseTitle: isAdmin ? m.adminPanel : m.partnerPortal,
     incomingLabel: t.tabTitleIncoming,
   });
 
-  // Ringtone while a call is waiting; stops on join, on "Silence ringtone" or after RINGTONE_MAX_MS.
   useEffect(() => {
     if (!isRinging) return;
     startRingtone();
@@ -110,7 +102,6 @@ export default function App() {
     };
   }, [isRinging]);
 
-  // Focus management: move focus to the new page heading (not on the very first load).
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -119,7 +110,6 @@ export default function App() {
     document.querySelector<HTMLElement>('[data-page-heading]')?.focus();
   }, [page, partner === null, isAdmin]);
 
-  /** Polite screen-reader announcement for things that happen without a focus change. */
   function announce(message: string) {
     setAnnouncement('');
     window.setTimeout(() => setAnnouncement(message), 50);
@@ -131,120 +121,142 @@ export default function App() {
     setCallNotRouted(false);
   }
 
-  /**
-   * Returns why the login is rejected, or null when it succeeds: 'invalid' (empty password or neither
-   * "admin" nor an email) or 'company-inactive' (the consultant's company was deactivated by the admin).
-   */
-  function handleLogin(login: string, password: string): LoginFailure | null {
+  // ---------- Login ----------
+
+  /** Returns why the login is rejected, or null when it succeeds. */
+  function handleLogin(login: string, password: string): { failure: LoginFailure; minutes?: number } | null {
+    const key = login.trim().toLowerCase();
+    const record = failedLogins.current[key] ?? { count: 0 };
+    if (record.lockedUntil && record.lockedUntil > Date.now()) {
+      return { failure: 'locked', minutes: Math.ceil((record.lockedUntil - Date.now()) / 60_000) };
+    }
+
     const result = authenticate(login, password, consultants);
-    if (!result) return 'invalid';
+    const company = result?.role === 'partner' ? companies.find((c) => c.id === result.partner.companyId) : undefined;
+    // A deactivated Partner, or a Partner of a deactivated establishment, gets the same error as wrong credentials (MWA-710).
+    const blocked = result?.role === 'partner' && (result.partner.deactivated || company?.active === false);
+
+    if (!result || blocked) {
+      const count = record.count + 1;
+      failedLogins.current[key] =
+        count >= MAX_FAILED_ATTEMPTS ? { count: 0, lockedUntil: Date.now() + LOCK_MINUTES * 60_000 } : { count };
+      return count >= MAX_FAILED_ATTEMPTS ? { failure: 'locked', minutes: LOCK_MINUTES } : { failure: 'invalid' };
+    }
+
+    failedLogins.current[key] = { count: 0 };
     if (result.role === 'admin') {
       setIsAdmin(true);
       return null;
     }
-    if (companies.find((c) => c.id === result.partner.companyId)?.active === false) return 'company-inactive';
-    // The login click is a user gesture: unlock audio so later calls can ring even in a background tab,
-    // and ask once for permission to show system notifications for incoming calls.
     unlockAudio();
     requestNotificationPermission();
     setPartner(result.partner);
     setPage('dashboard');
+    // After every login the Partner is Offline and is asked whether to start receiving calls (MWA-730).
+    setStartModal({ connectionLost: false });
     return null;
-  }
-
-  function createCompany(name: string): Company {
-    const company: Company = {
-      id: createId('company'),
-      name,
-      key: generateCompanyKey(),
-      createdAt: new Date().toISOString(),
-      active: true,
-      availability: { ...DEFAULT_AVAILABILITY },
-    };
-    setCompanies((current) => [...current, company]);
-    return company;
-  }
-
-  function assignConsultant(consultant: Omit<Consultant, 'id'>) {
-    // The id is created here, not inside the state updater, so the updater stays pure.
-    const newConsultant: Consultant = { ...consultant, id: createId('consultant') };
-    setConsultants((current) => [...current, newConsultant]);
-  }
-
-  function removeConsultant(consultantId: string) {
-    setConsultants((current) => current.filter((c) => c.id !== consultantId));
-  }
-
-  function saveReportSettings(companyId: string, settings: ReportSettings | undefined) {
-    setCompanies((current) => current.map((c) => (c.id === companyId ? { ...c, reportSettings: settings } : c)));
-  }
-
-  function setCompanyActive(companyId: string, active: boolean) {
-    setCompanies((current) => current.map((c) => (c.id === companyId ? { ...c, active } : c)));
-  }
-
-  function saveAvailability(companyId: string, availability: AvailabilityHours) {
-    setCompanies((current) => current.map((c) => (c.id === companyId ? { ...c, availability } : c)));
-  }
-
-  /** Mock: records that the access details were sent; nothing is really e-mailed. */
-  function sendAccessDetails(consultantId: string) {
-    const sentAt = new Date().toISOString();
-    setConsultants((current) => current.map((c) => (c.id === consultantId ? { ...c, accessSentAt: sentAt } : c)));
   }
 
   function handleLogout() {
     stopAlerting();
-    if (pendingCallTimeout.current !== null) window.clearTimeout(pendingCallTimeout.current);
-    pendingCallTimeout.current = null;
-    setIsCallPending(false);
     setIsAdmin(false);
     setPartner(null);
     setIncomingCall(null);
     setEndedCall(null);
     setCallNotRouted(false);
+    setStartModal(null);
   }
 
-  function handleStatusChange(status: PartnerStatus) {
+  // ---------- Admin ----------
+
+  function createEstablishment(input: EstablishmentInput): Company {
+    const company: Company = {
+      ...input,
+      id: createId('company'),
+      key: generateCompanyKey(),
+      createdAt: new Date().toISOString(),
+      active: true,
+      workingHours: DEFAULT_WORKING_HOURS,
+    };
+    setCompanies((current) => [...current, company]);
+    return company;
+  }
+
+  function updateEstablishment(id: string, input: EstablishmentInput) {
+    // The Arabic mock name only matches the original name; drop it when the admin renames the establishment.
+    setCompanies((current) =>
+      current.map((c) => (c.id === id ? { ...c, ...input, nameAr: c.name === input.name ? c.nameAr : undefined } : c)),
+    );
+  }
+
+  function setEstablishmentActive(id: string, active: boolean) {
+    setCompanies((current) => current.map((c) => (c.id === id ? { ...c, active } : c)));
+  }
+
+  function saveWorkingHours(id: string, workingHours: WorkingHours) {
+    setCompanies((current) => current.map((c) => (c.id === id ? { ...c, workingHours } : c)));
+  }
+
+  function addPartner(companyId: string, input: PartnerInput) {
+    const partnerAccount: Consultant = {
+      ...input,
+      id: createId('consultant'),
+      name: `${input.firstName} ${input.lastName}`,
+      companyId,
+      passwordSet: false,
+      invitationSentAt: new Date().toISOString(),
+      deactivated: false,
+    };
+    setConsultants((current) => [...current, partnerAccount]);
+  }
+
+  function updatePartner(id: string, input: PartnerInput) {
+    setConsultants((current) =>
+      current.map((c) => {
+        if (c.id !== id) return c;
+        const name = `${input.firstName} ${input.lastName}`;
+        return { ...c, ...input, name, nameAr: name === c.name ? c.nameAr : undefined };
+      }),
+    );
+  }
+
+  /** New link valid for 48 h; the previous one stops working (MWA-646). */
+  function resendInvitation(id: string) {
+    const sentAt = new Date().toISOString();
+    setConsultants((current) => current.map((c) => (c.id === id ? { ...c, invitationSentAt: sentAt } : c)));
+  }
+
+  function setPartnerDeactivated(id: string, deactivated: boolean) {
+    setConsultants((current) => current.map((c) => (c.id === id ? { ...c, deactivated } : c)));
+  }
+
+  // ---------- Partner ----------
+
+  function changeStatus(status: PartnerStatus) {
     setPartner((current) => (current ? { ...current, status } : current));
+    setCallNotRouted(false);
     announce(t.statusChanged(t.statusLabels[status]));
   }
 
-  /**
-   * Delivers a simulated PWD widget call for the consultant's own company (the only calls a consultant
-   * ever sees): card + nav badge, ringtone, screen-reader announcement, tab title and — if this tab
-   * is in the background — a system notification.
-   */
-  function deliverIncomingCall() {
-    const { partner: currentPartner, t: currentT, companies: currentCompanies, language: currentLanguage } = latest.current;
-    if (!currentPartner) return;
-    const call = createIncomingCall(currentPartner);
-    const isRouted = getRoutingResult(call, currentPartner) === 'routed';
-    setCallNotRouted(!isRouted);
-    if (!isRouted) return;
-
-    const company = currentCompanies.find((c) => c.id === call.companyId);
-    const message = currentT.incomingAnnouncement(company ? displayName(company, currentLanguage) : '');
-    setIncomingCall(call);
-    setIsRinging(true);
-    announce(message);
-    callNotification.current = showIncomingCallNotification(currentT.newAccessibilityCall, message, call.callId);
+  /** Demo: the backend did not see the panel for more than 30 s, so the Partner is Offline (MWA-722). */
+  function simulateConnectionLoss() {
+    setPartner((current) => (current ? { ...current, status: 'OFFLINE' } : current));
+    setStartModal({ connectionLost: true });
   }
 
   function simulateIncomingCall() {
     unlockAudio();
-    deliverIncomingCall();
-  }
-
-  function simulateDelayedCall() {
-    unlockAudio();
-    requestNotificationPermission();
-    setIsCallPending(true);
-    pendingCallTimeout.current = window.setTimeout(() => {
-      pendingCallTimeout.current = null;
-      setIsCallPending(false);
-      deliverIncomingCall();
-    }, SIMULATE_DELAY_S * 1000);
+    if (!partner) return;
+    const call = createIncomingCall(partner);
+    const isRouted = getRoutingResult(call, partner) === 'routed';
+    setCallNotRouted(!isRouted);
+    if (!isRouted) return;
+    const company = companies.find((c) => c.id === call.companyId);
+    const message = t.incomingAnnouncement(company ? displayName(company, language) : '');
+    setIncomingCall(call);
+    setIsRinging(true);
+    announce(message);
+    callNotification.current = showIncomingCallNotification(t.newAccessibilityCall, message, call.callId);
   }
 
   function stopAlerting() {
@@ -265,7 +277,7 @@ export default function App() {
     setPage('call');
   }
 
-  /** Declining stops the alerts and logs the call in the history; the partner stays on the dashboard. */
+  /** Demo has one Partner: a declined call is not taken by anyone and ends as Missed, without a Partner. */
   function declineCall() {
     if (!incomingCall) return;
     stopAlerting();
@@ -273,92 +285,75 @@ export default function App() {
       callId: incomingCall.callId,
       endedAt: new Date().toISOString(),
       companyId: incomingCall.companyId,
-      consultantId: partner?.id ?? '',
       durationSeconds: 0,
-      outcome: 'DECLINED',
+      outcome: 'MISSED',
     };
     setHistory((calls) => [record, ...calls]);
     setIncomingCall(null);
-    // No banner; screen-reader users still hear what happened, and focus leaves the removed card.
-    announce(t.callDeclinedNotice);
+    announce(m.outcomes.MISSED);
     window.requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-page-heading]')?.focus());
   }
 
   function endCall({ started, durationSeconds, endedBy }: CallResult) {
-    if (!activeCall) return;
+    if (!activeCall || !partner) return;
     const record: CallRecord = {
       callId: activeCall.callId,
       endedAt: new Date().toISOString(),
       companyId: activeCall.companyId,
-      consultantId: partner?.id ?? '',
+      consultantId: partner.id,
+      partnerName: partner.name,
+      partnerNameAr: partner.nameAr,
       durationSeconds,
-      outcome: started ? 'COMPLETED' : 'CANCELLED',
+      outcome: !started ? 'CANCELLED' : endedBy === 'CONNECTION_LOST' ? 'FAILED' : 'COMPLETED',
     };
     setHistory((calls) => [record, ...calls]);
     setActiveCall(null);
     setEndReason(endedBy ?? null);
-    // A normally finished call needs no message; a call cancelled from the lobby, or ended because someone left or
-    // dropped, is explained by a banner on the Dashboard (like the translator's Home).
     setEndedCall(started && !endedBy ? null : record);
     setPartner((current) => (current ? { ...current, status: 'AVAILABLE' } : current));
-    // A call the partner ended after it ran gets the "Call ended" + rating screen; the others go back with a notice.
     setPage(started && !endedBy ? 'callEnded' : 'dashboard');
   }
 
-  function renderPage(currentPartner: Partner) {
-    // A consultant only ever sees the calls they handled (all for their own company).
-    const ownHistory = history.filter((call) => call.consultantId === currentPartner.id);
+  function renderPartnerPage(currentPartner: Partner) {
     const company = companies.find((c) => c.id === currentPartner.companyId);
     const companyName = company ? displayName(company, language) : '';
+    // The Partner sees all calls of their establishment (MWA-724).
+    const establishmentHistory = history
+      .filter((call) => call.companyId === currentPartner.companyId)
+      .sort((a, b) => b.endedAt.localeCompare(a.endedAt));
     const endReasonNotice = endReason
-      ? {
-          USER_LEFT: t.userLeftNotice,
-          TRANSLATOR_LEFT: t.translatorLeftNotice,
-          CONNECTION_LOST: t.connectionLostNotice,
-        }[endReason]
+      ? { USER_LEFT: t.userLeftNotice, TRANSLATOR_LEFT: t.translatorLeftNotice, CONNECTION_LOST: t.connectionLostNotice }[endReason]
       : undefined;
 
     switch (page) {
       case 'call':
         return activeCall ? (
-          <CallPage
-            t={t}
-            language={language}
-            partner={currentPartner}
-            companyName={companyName}
-            call={activeCall}
-            onEndCall={endCall}
-          />
+          <CallPage t={t} language={language} partner={currentPartner} companyName={companyName} call={activeCall} onEndCall={endCall} />
         ) : null;
       case 'callEnded':
         return <CallEndedPage t={t} onClose={() => navigate('dashboard')} />;
       case 'history':
-        return <HistoryPage t={t} language={language} history={ownHistory} />;
-      case 'profile':
-        return <ProfilePage t={t} language={language} partner={currentPartner} companyName={companyName} />;
+        return <HistoryPage m={m} language={language} history={establishmentHistory} />;
       case 'dashboard':
         return (
           <DashboardPage
             t={t}
+            m={m}
             language={language}
             partner={currentPartner}
             companyName={companyName}
-            onStatusChange={handleStatusChange}
+            workingHours={company?.workingHours ?? DEFAULT_WORKING_HOURS}
+            onStatusChange={changeStatus}
             incomingCall={incomingCall}
             onJoinCall={joinCall}
             onDeclineCall={declineCall}
             onSimulateCall={simulateIncomingCall}
-            onSimulateDelayedCall={simulateDelayedCall}
-            simulateDelaySeconds={SIMULATE_DELAY_S}
-            isCallPending={isCallPending}
+            onSimulateConnectionLoss={simulateConnectionLoss}
             isRinging={isRinging}
             onSilenceRingtone={() => setIsRinging(false)}
-            notificationsBlocked={isNotificationBlocked()}
             callNotRouted={callNotRouted}
-            history={ownHistory}
-            endedNotice={
-              endedCall && (endReasonNotice ?? (endedCall.outcome === 'CANCELLED' ? t.callCancelledNotice : null))
-            }
+            history={establishmentHistory}
+            endedNotice={endedCall && (endReasonNotice ?? (endedCall.outcome === 'CANCELLED' ? t.callCancelledNotice : null))}
             onDismissEndedCall={() => setEndedCall(null)}
             onNavigate={navigate}
           />
@@ -366,52 +361,75 @@ export default function App() {
     }
   }
 
+  const partnerCompany = partner ? companies.find((c) => c.id === partner.companyId) : undefined;
+  const outsideHours =
+    partnerCompany && !isWithinWorkingHours(partnerCompany.workingHours)
+      ? formatWorkingHours(partnerCompany.workingHours, language, m.fullTime)
+      : null;
+
   return (
     <>
       {isAdmin ? (
         <AdminApp
-          t={t}
+          m={m}
           language={language}
           onLanguageChange={setLanguage}
           companies={companies}
           consultants={consultants}
           calls={history}
-          onCreateCompany={createCompany}
-          onAssignConsultant={assignConsultant}
-          onRemoveConsultant={removeConsultant}
-          onSaveReportSettings={saveReportSettings}
-          onSendAccessDetails={sendAccessDetails}
-          onSetCompanyActive={setCompanyActive}
-          onSaveAvailability={saveAvailability}
+          onCreateEstablishment={createEstablishment}
+          onUpdateEstablishment={updateEstablishment}
+          onSetEstablishmentActive={setEstablishmentActive}
+          onSaveWorkingHours={saveWorkingHours}
+          onAddPartner={addPartner}
+          onUpdatePartner={updatePartner}
+          onResendInvitation={resendInvitation}
+          onSetPartnerDeactivated={setPartnerDeactivated}
           onLogout={handleLogout}
           onAnnounce={announce}
         />
       ) : partner ? (
         <div className="app">
-          <Header
-            t={t}
+          <Navbar<'dashboard' | 'history'>
+            m={m}
             language={language}
             onLanguageChange={setLanguage}
-            subtitle={t.portalName}
-            navItems={[
+            title={m.partnerPortal}
+            items={[
               {
-                key: 'dashboard' as const,
-                label: t.navDashboard,
-                icon: <DashboardIcon />,
+                key: 'dashboard',
+                label: m.navDashboard,
                 badge: { count: incomingCall ? 1 : 0, badgeLabel: t.incomingCallBadge },
               },
-              { key: 'history' as const, label: t.navHistory, icon: <HistoryIcon /> },
-              { key: 'profile' as const, label: t.navProfile, icon: <UserIcon /> },
+              { key: 'history', label: m.navCallHistory },
             ]}
-            currentKey={page === 'call' || page === 'callEnded' ? null : page}
+            currentKey={page === 'dashboard' || page === 'history' ? page : null}
             onNavigate={navigate}
             onLogout={handleLogout}
-            inCall={page === 'call'}
+            inCall={
+              page === 'call' ? (
+                <p className="header-in-call">
+                  <span className="header-in-call-dot" aria-hidden="true" />
+                  {t.inCall}
+                </p>
+              ) : undefined
+            }
           />
-          <main className={`app-main${page === 'call' ? ' app-main--call' : ''}`}>{renderPage(partner)}</main>
+          <main className={`app-main${page === 'call' ? ' app-main--call' : ''}`}>{renderPartnerPage(partner)}</main>
+          <StartReceivingModal
+            m={m}
+            open={startModal !== null}
+            outsideHours={outsideHours}
+            connectionLost={startModal?.connectionLost ?? false}
+            onAvailable={() => {
+              changeStatus('AVAILABLE');
+              setStartModal(null);
+            }}
+            onStayOffline={() => setStartModal(null)}
+          />
         </div>
       ) : (
-        <LoginPage t={t} language={language} onLanguageChange={setLanguage} onLogin={handleLogin} />
+        <LoginPage m={m} language={language} onLanguageChange={setLanguage} onLogin={handleLogin} />
       )}
 
       <div className="visually-hidden" role="status" aria-live="polite">

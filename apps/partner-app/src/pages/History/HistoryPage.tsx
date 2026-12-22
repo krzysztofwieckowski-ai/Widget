@@ -1,48 +1,38 @@
+import { useState } from 'react';
 import type { CallRecord, Language } from '../../types';
-import type { Translation } from '../../i18n';
-import { formatDate, formatDuration } from '../../utils/format';
-import OutcomeBadge from '../../components/OutcomeBadge/OutcomeBadge';
+import type { MvpText } from '../../i18n';
+import { paginate } from '../../utils/panel';
+import CallsTable from '../../components/CallsTable/CallsTable';
+import Pagination from '../../components/Pagination/Pagination';
 
-type HistoryPageProps = { t: Translation; language: Language; history: CallRecord[] };
+const PAGE_SIZE = 10;
 
-/** Local, in-memory call history (newest first). */
-export default function HistoryPage({ t, language, history }: HistoryPageProps) {
+type HistoryPageProps = { m: MvpText; language: Language; history: CallRecord[] };
+
+/** Call history of the Partner's establishment, newest first, paginated (MWA-725, BE MWA-724). */
+export default function HistoryPage({ m, language, history }: HistoryPageProps) {
+  const [page, setPage] = useState(1);
+  const { pageItems, pageCount, current } = paginate(history, page, PAGE_SIZE);
+
   return (
-    <div className="page">
-      <h1 className="page-title" tabIndex={-1} data-page-heading>
-        {t.historyTitle}
-      </h1>
-
-      {history.length === 0 ? (
-        <p className="card muted">{t.noHistory}</p>
-      ) : (
-        <ol className="history-list">
-          {history.map((call) => (
-            <li key={call.callId} className="card history-item">
-              <div className="history-item-header">
-                <h2 className="history-date">{formatDate(call.endedAt, language)}</h2>
-                <OutcomeBadge t={t} outcome={call.outcome} />
-              </div>
-              <dl className="details-grid">
-                <div>
-                  <dt>{t.duration}</dt>
-                  <dd>
-                    <span dir="ltr" className="tabular">
-                      {call.outcome === 'COMPLETED' ? formatDuration(call.durationSeconds) : '—'}
-                    </span>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.callId}</dt>
-                  <dd>
-                    <span dir="ltr">{call.callId}</span>
-                  </dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
+    <>
+      <div className="page-banner">
+        <h1 className="page-banner-title" tabIndex={-1} data-page-heading>
+          {m.callHistory}
+        </h1>
+      </div>
+      <div className="page">
+        {history.length === 0 ? (
+          <div className="panel empty-panel">
+            <p>{m.noCalls}</p>
+          </div>
+        ) : (
+          <>
+            <CallsTable m={m} language={language} calls={pageItems} caption={m.callHistory} />
+            <Pagination m={m} page={current} pageCount={pageCount} onChange={setPage} />
+          </>
+        )}
+      </div>
+    </>
   );
 }

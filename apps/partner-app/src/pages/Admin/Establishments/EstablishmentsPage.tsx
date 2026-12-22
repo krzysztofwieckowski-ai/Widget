@@ -80,10 +80,10 @@ export default function EstablishmentsPage({ m, language, companies, onAdd, onOp
             <p className="muted empty-text">{m.noResults}</p>
           ) : (
             <div className="table-wrap">
-              <table className="data-table data-table--clickable">
+              <table className="data-table data-table--clickable data-table--fit">
                 <thead>
                   <tr>
-                    <th scope="col">{m.name}</th>
+                    <th scope="col" style={{ width: '18%' }}>{m.name}</th>
                     <th scope="col">{m.laborOfficeSequence}</th>
                     <th scope="col">{m.contactEmail}</th>
                     <th scope="col">{m.contactPhone}</th>

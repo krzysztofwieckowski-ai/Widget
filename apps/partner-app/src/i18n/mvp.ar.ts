@@ -7,7 +7,7 @@ export const mvpAr: MvpText = {
   otherLanguage: 'English',
   otherLanguageName: 'English',
   logout: 'تسجيل الخروج',
-  navEstablishments: 'المنشآت',
+  navEstablishments: 'شركاء مواءمة',
   navTranslatorsReport: 'تقرير المترجمين',
   navProviders: 'المترجمون والمتطوعون',
   navMowaamahApp: 'تطبيق مواءمة',
@@ -114,7 +114,7 @@ export const mvpAr: MvpText = {
   minutesSeconds: (m, s) => (m > 0 ? `${m} د ${s} ث` : `${s} ث`),
 
   // Establishments list
-  establishments: 'المنشآت',
+  establishments: 'شركاء مواءمة',
   establishmentsCount: (count) => `${count} منشأة`,
   addEstablishment: 'إضافة منشأة',
   searchEstablishments: 'ابحث بالاسم أو رقم مكتب العمل أو الرقم التسلسلي أو البريد الإلكتروني',
@@ -165,7 +165,7 @@ export const mvpAr: MvpText = {
   tabPartners: 'الشركاء',
   tabReports: 'التقارير',
   tabWidget: 'تثبيت الأداة',
-  backToList: 'العودة إلى المنشآت',
+  backToList: 'العودة إلى شركاء مواءمة',
   notFound: 'هذه المنشأة غير موجودة.',
 
   // Deactivate establishment

@@ -9,7 +9,7 @@ export const mvpEn = {
   otherLanguage: 'العربية',
   otherLanguageName: 'Arabic',
   logout: 'Logout',
-  navEstablishments: 'Establishments',
+  navEstablishments: 'Mowaamah Partners',
   navTranslatorsReport: 'Translators report',
   navProviders: 'Translators & volunteers',
   navMowaamahApp: 'Mowaamah app',
@@ -117,7 +117,7 @@ export const mvpEn = {
   minutesSeconds: (m: number, s: number) => (m > 0 ? `${m} min ${s} s` : `${s} s`),
 
   // Establishments list (MWA-675)
-  establishments: 'Establishments',
+  establishments: 'Mowaamah Partners',
   establishmentsCount: (count: number) => `${count} establishments`,
   addEstablishment: 'Add establishment',
   searchEstablishments: 'Search by name, Labor office ID, sequence number or e-mail',
@@ -168,7 +168,7 @@ export const mvpEn = {
   tabPartners: 'Partners',
   tabReports: 'Reports',
   tabWidget: 'Widget installation',
-  backToList: 'Back to establishments',
+  backToList: 'Back to Mowaamah Partners',
   notFound: 'This establishment does not exist.',
 
   // Deactivate establishment (MWA-678)

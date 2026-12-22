@@ -65,13 +65,41 @@ const SEED: Seed[] = [
   [25, '14:30', 'company-004', null, 0, 'MISSED'],
   [3, '10:00', 'company-006', 'consultant-010', seconds(5, 5), 'COMPLETED'],
   [4, '09:30', 'company-006', 'consultant-010', 0, 'CANCELLED'],
+  [9, '14:15', 'company-006', null, 0, 'MISSED'],
+  [15, '10:50', 'company-006', 'consultant-010', seconds(8, 40), 'COMPLETED'],
+  [3, '12:30', 'company-002', 'consultant-019', seconds(6, 25), 'COMPLETED'],
+  [10, '09:05', 'company-002', 'consultant-003', seconds(12, 0), 'COMPLETED'],
+  [13, '15:45', 'company-002', 'consultant-019', seconds(3, 10), 'COMPLETED'],
+  [19, '11:35', 'company-002', 'consultant-003', seconds(9, 55), 'COMPLETED'],
+  [26, '10:20', 'company-002', null, 0, 'MISSED'],
+  [33, '13:00', 'company-002', 'consultant-019', seconds(4, 40), 'COMPLETED'],
 ];
+
+/** Generated calls of the other establishments with Partners, so every establishment report has data. */
+const GENERATED: Seed[] = (
+  [
+    ['company-007', ['consultant-011', 'consultant-012']],
+    ['company-008', ['consultant-013', 'consultant-015']],
+    ['company-010', ['consultant-016']],
+    ['company-012', ['consultant-017']],
+  ] as const
+).flatMap(([companyId, partners], companyIndex) =>
+  Array.from({ length: 9 }, (_, i): Seed => {
+    const outcome: CallOutcome = i % 7 === 3 ? 'MISSED' : i % 7 === 5 ? 'CANCELLED' : i === 8 ? 'FAILED' : 'COMPLETED';
+    const consultant = outcome === 'MISSED' ? null : partners[i % partners.length];
+    const duration = outcome === 'COMPLETED' ? seconds(3 + ((i * 5 + companyIndex) % 11), (i * 17) % 60) : outcome === 'FAILED' ? 37 : 0;
+    const time = `${String(8 + ((i * 3 + companyIndex) % 9)).padStart(2, '0')}:${String((i * 13) % 60).padStart(2, '0')}`;
+    return [1 + i * 4 + companyIndex, time, companyId, consultant, duration, outcome];
+  }),
+);
+
+SEED.push(...GENERATED);
 
 /** Calls handled before this session (newest first), across establishments, for history and reports. */
 export const initialCallHistory: CallRecord[] = SEED.map(([days, time, companyId, consultantId, durationSeconds, outcome], index) => {
   const consultant = initialConsultants.find((c) => c.id === consultantId);
   return {
-    callId: `CALL-${String(198 - index).padStart(3, '0')}`,
+    callId: `CALL-${String(300 - index).padStart(3, '0')}`,
     endedAt: daysAgo(days, time),
     companyId,
     consultantId: consultant?.id,

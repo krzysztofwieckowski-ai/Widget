@@ -279,6 +279,34 @@ export const initialConsultants: Consultant[] = [
     invitationSentAt: '2026-11-02T12:00:00',
     deactivated: false,
   },
+  // Partners of some of the other establishments; Hail Real Estate, Jazan Logistics and Najran Electronics have none.
+  ...(
+    [
+      ['consultant-011', 'Rakan', 'Al-Asmari', 'راكان', 'الأسمري', 'company-007', true, false],
+      ['consultant-012', 'Ghada', 'Al-Faifi', 'غادة', 'الفيفي', 'company-007', true, false],
+      ['consultant-013', 'Ibrahim', 'Al-Juhani', 'إبراهيم', 'الجهني', 'company-008', true, false],
+      ['consultant-014', 'Shahad', 'Al-Harthi', 'شهد', 'الحارثي', 'company-008', false, false],
+      ['consultant-015', 'Mohammed', 'Al-Khalidi', 'محمد', 'الخالدي', 'company-008', true, true],
+      ['consultant-016', 'Ali', 'Al-Rasheed', 'علي', 'الرشيد', 'company-010', true, false],
+      ['consultant-017', 'Lina', 'Al-Shammari', 'لينا', 'الشمري', 'company-012', true, false],
+      ['consultant-018', 'Hamad', 'Al-Ruwaili', 'حمد', 'الرويلي', 'company-012', false, false],
+      ['consultant-019', 'Wafa', 'Al-Qurashi', 'وفاء', 'القرشي', 'company-002', true, false],
+    ] as const
+  ).map(
+    ([id, firstName, lastName, firstNameAr, lastNameAr, companyId, passwordSet, deactivated], index): Consultant => ({
+      id,
+      name: `${firstName} ${lastName}`,
+      nameAr: `${firstNameAr} ${lastNameAr}`,
+      firstName,
+      lastName,
+      email: `${firstName.toLowerCase()}@example.com`,
+      phone: `+9665060${String(10000 + index * 731).slice(-5)}`,
+      companyId,
+      passwordSet,
+      invitationSentAt: passwordSet ? '2026-11-20T10:00:00' : hoursAgo(10 + index * 20),
+      deactivated,
+    }),
+  ),
 ];
 
 /**

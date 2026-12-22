@@ -2246,7 +2246,17 @@ body {
 }
 
 .data-table--dense td { padding: 12px 14px; font-size: 0.92rem; }
-.data-table--clickable td:first-child { min-width: 200px; }
+.data-table--fit { table-layout: fixed; }
+.data-table--fit th { white-space: normal; }
+.data-table--fit td { overflow-wrap: break-word; padding: 16px 14px; }
+.data-table--fit td:nth-child(4) { white-space: nowrap; }
+.data-table--fit th { padding: 14px; }
+.data-table--fit th:nth-child(2) { width: 12%; }
+.data-table--fit th:nth-child(3) { width: 23%; }
+.data-table--fit th:nth-child(4) { width: 14%; }
+.data-table--fit th:nth-child(5) { width: 21%; }
+.data-table--fit th:last-child { width: 156px; }
+.data-table--fit .pill { white-space: normal; }
 .data-table td:last-child, .data-table th:last-child { white-space: nowrap; }
 .pill { flex-shrink: 0; }
 .data-table--clickable tbody tr { cursor: pointer; }

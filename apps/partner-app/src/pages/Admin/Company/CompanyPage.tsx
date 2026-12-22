@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { CallRecord, Company, Consultant, Language, ReportSettings } from '../../../types';
+import type { AvailabilityHours as Hours, CallRecord, Company, Consultant, Language, ReportSettings } from '../../../types';
 import type { Translation } from '../../../i18n';
 import { isValidEmail } from '../../../mock/partner';
 import { getCallStats } from '../../../utils/stats';
@@ -10,6 +10,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog/ConfirmDialog';
 import Notice from '../../../components/Notice/Notice';
 import Tabs from '../../../components/Tabs/Tabs';
 import MonthlyReport from '../../../components/MonthlyReport/MonthlyReport';
+import AvailabilityHours from '../../../components/AvailabilityHours/AvailabilityHours';
 import { ChevronBackIcon, PlusIcon } from '../../../components/icons';
 
 type CompanyPageProps = {
@@ -26,10 +27,12 @@ type CompanyPageProps = {
   onRemoveConsultant: (consultantId: string) => void;
   onSaveReportSettings: (companyId: string, settings: ReportSettings | undefined) => void;
   onSendAccessDetails: (consultantId: string) => void;
+  onSetActive: (companyId: string, active: boolean) => void;
+  onSaveAvailability: (companyId: string, hours: Hours) => void;
   onAnnounce: (message: string) => void;
 };
 
-type CompanyTab = 'consultants' | 'report' | 'widget';
+type CompanyTab = 'consultants' | 'availability' | 'report' | 'widget';
 
 /** Error kinds, not texts, so the messages follow a language switch. */
 type FieldErrors = {
@@ -52,6 +55,8 @@ export default function CompanyPage({
   onRemoveConsultant,
   onSaveReportSettings,
   onSendAccessDetails,
+  onSetActive,
+  onSaveAvailability,
   onAnnounce,
 }: CompanyPageProps) {
   const [firstName, setFirstName] = useState('');
@@ -59,6 +64,7 @@ export default function CompanyPage({
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [toRemove, setToRemove] = useState<Consultant | null>(null);
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
   const [tab, setTab] = useState<CompanyTab>('consultants');
   // The company contact set in "Monthly report" also receives the consultants' access details.
   const manager = company.reportSettings ? { name: company.reportSettings.contactName, email: company.reportSettings.contactEmail } : undefined;
@@ -123,6 +129,17 @@ export default function CompanyPage({
     setToRemove(null);
   }
 
+  function handleDeactivate() {
+    onSetActive(company.id, false);
+    onAnnounce(t.companyDeactivated(companyName));
+    setConfirmDeactivate(false);
+  }
+
+  function handleActivate() {
+    onSetActive(company.id, true);
+    onAnnounce(t.companyActivated(companyName));
+  }
+
   return (
     <div className="page">
       <button type="button" className="link-button" onClick={onBack}>
@@ -130,16 +147,35 @@ export default function CompanyPage({
         {t.allCompanies}
       </button>
 
-      <div className="page-heading-group">
-        <h1 className="page-title" tabIndex={-1} data-page-heading>
-          {companyName}
-        </h1>
-        <p className="muted">
-          {stats.completedCalls
-            ? t.companySummary(stats.completedCalls, duration(stats.totalSeconds), duration(stats.averageSeconds))
-            : t.noCompletedCalls}
-        </p>
+      <div className="page-header">
+        <div className="page-heading-group">
+          <h1 className="page-title" tabIndex={-1} data-page-heading>
+            {companyName}
+          </h1>
+          <p>
+            <span className={`status-badge status-badge--${company.active ? 'available' : 'offline'}`}>
+              <span className="status-dot" aria-hidden="true" />
+              {company.active ? t.companyActive : t.companyInactive}
+            </span>
+          </p>
+          <p className="muted">
+            {stats.completedCalls
+              ? t.companySummary(stats.completedCalls, duration(stats.totalSeconds), duration(stats.averageSeconds))
+              : t.noCompletedCalls}
+          </p>
+        </div>
+        {company.active ? (
+          <button type="button" className="button button--ghost" onClick={() => setConfirmDeactivate(true)}>
+            {t.deactivateCompany}
+          </button>
+        ) : (
+          <button type="button" className="button button--primary" onClick={handleActivate}>
+            {t.activateCompany}
+          </button>
+        )}
       </div>
+
+      {!company.active && <Notice tone="info">{t.companyInactiveNotice}</Notice>}
 
       {justCreated && <Notice tone="success">{t.companyCreated(companyName)}</Notice>}
 
@@ -295,6 +331,21 @@ export default function CompanyPage({
             ),
           },
           {
+            id: 'availability',
+            label: t.availabilityTitle,
+            content: (
+              <AvailabilityHours
+                key={company.id}
+                t={t}
+                language={language}
+                companyName={companyName}
+                availability={company.availability}
+                onSave={(hours) => onSaveAvailability(company.id, hours)}
+                onAnnounce={onAnnounce}
+              />
+            ),
+          },
+          {
             id: 'report',
             label: t.reportTitle,
             content: (
@@ -335,6 +386,16 @@ export default function CompanyPage({
             ),
           },
         ]}
+      />
+
+      <ConfirmDialog
+        open={confirmDeactivate}
+        title={t.deactivateCompanyTitle}
+        description={t.deactivateCompanyDescription(companyName)}
+        cancelLabel={t.cancel}
+        confirmLabel={t.deactivateCompany}
+        onCancel={() => setConfirmDeactivate(false)}
+        onConfirm={handleDeactivate}
       />
 
       <ConfirmDialog

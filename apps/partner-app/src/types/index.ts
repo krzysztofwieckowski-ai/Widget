@@ -26,6 +26,15 @@ export interface ReportSettings {
   monthly: boolean;
 }
 
+/** Days and hours when a company's Partner takes assistance calls. Times are Riyadh time (GMT+3). */
+export interface AvailabilityHours {
+  /** Days of the week, 0 = Sunday … 6 = Saturday. */
+  days: number[];
+  /** 24-hour "HH:mm". */
+  start: string;
+  end: string;
+}
+
 /** A partner company (e.g. a bank). Its key links the company's PWD widget to it. */
 export interface Company {
   id: string;
@@ -34,6 +43,10 @@ export interface Company {
   nameAr?: string;
   key: string;
   createdAt: string;
+  /** False = deactivated by the admin: its consultants cannot sign in. Data and call history are kept. */
+  active: boolean;
+  /** When the company's Partner is available for assistance calls; set by the admin on the company page. */
+  availability: AvailabilityHours;
   /** Contact for the monthly call report; set by the admin on the company page. */
   reportSettings?: ReportSettings;
 }

@@ -9,6 +9,10 @@ const en = {
   welcomeTitle: 'Do you need assistance?',
   nameLabel: 'Your name',
   nameError: 'Please enter your name.',
+  termsPrefix: 'I agree to the ',
+  termsLink: 'Terms & Conditions',
+  termsNewTab: '(opens in a new tab)',
+  termsError: 'Please accept the Terms & Conditions to continue.',
 
   requestDescription: 'One request connects you with both of these people in the same video call:',
   partner: 'Partner',
@@ -105,6 +109,10 @@ const ar: Translation = {
   welcomeTitle: 'هل تحتاج إلى مساعدة؟',
   nameLabel: 'اسمك',
   nameError: 'يرجى إدخال اسمك.',
+  termsPrefix: 'أوافق على ',
+  termsLink: 'الشروط والأحكام',
+  termsNewTab: '(يفتح في علامة تبويب جديدة)',
+  termsError: 'يرجى الموافقة على الشروط والأحكام للمتابعة.',
 
   requestDescription: 'طلب واحد يوصلك بالشخصين التاليين في مكالمة فيديو واحدة:',
   partner: 'الشريك',

@@ -47,6 +47,7 @@ export default function CompaniesPage({
             <thead>
               <tr>
                 <th scope="col">{t.company}</th>
+                <th scope="col">{t.status}</th>
                 <th scope="col" className="num">
                   {t.consultants}
                 </th>
@@ -64,6 +65,12 @@ export default function CompaniesPage({
                       <ChevronForwardIcon />
                     </button>
                   </th>
+                  <td>
+                    <span className={`status-badge status-badge--${company.active ? 'available' : 'offline'}`}>
+                      <span className="status-dot" aria-hidden="true" />
+                      {company.active ? t.companyActive : t.companyInactive}
+                    </span>
+                  </td>
                   <td className="num">{consultants.filter((c) => c.companyId === company.id).length}</td>
                   <td className="num">
                     {getCallStats(calls.filter((call) => call.companyId === company.id)).completedCalls}

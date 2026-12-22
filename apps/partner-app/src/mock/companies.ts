@@ -1,4 +1,7 @@
-import type { Company, Consultant } from '../types';
+import type { AvailabilityHours, Company, Consultant } from '../types';
+
+/** Default hours of a new company: Sunday to Thursday, 08:00–16:00 (the same hours the widget demo uses). */
+export const DEFAULT_AVAILABILITY: AvailabilityHours = { days: [0, 1, 2, 3, 4], start: '08:00', end: '16:00' };
 
 /** Fictional partner companies (Al Rawdah Bank is also the mock bank website in apps/bank-website). */
 export const initialCompanies: Company[] = [
@@ -8,6 +11,8 @@ export const initialCompanies: Company[] = [
     nameAr: 'بنك الروضة',
     key: 'twc_live_7f3a9c21e4b0d58a',
     createdAt: '2026-09-01T10:00:00',
+    active: true,
+    availability: { ...DEFAULT_AVAILABILITY },
     reportSettings: { contactName: 'Mariam Al-Qahtani', contactEmail: 'accessibility@alrawdah.example.com', monthly: true },
   },
   {
@@ -16,6 +21,8 @@ export const initialCompanies: Company[] = [
     nameAr: 'تأمين نجد',
     key: 'twc_live_c4d81e6b20f93a57',
     createdAt: '2026-09-10T10:00:00',
+    active: true,
+    availability: { days: [0, 1, 2, 3, 4], start: '09:00', end: '17:00' },
   },
   {
     id: 'company-003',
@@ -23,6 +30,8 @@ export const initialCompanies: Company[] = [
     nameAr: 'سهل للاتصالات',
     key: 'twc_live_5b92f0a7d3e1c846',
     createdAt: '2026-10-01T10:00:00',
+    active: true,
+    availability: { days: [0, 1, 2, 3, 4, 6], start: '08:00', end: '20:00' },
   },
 ];
 

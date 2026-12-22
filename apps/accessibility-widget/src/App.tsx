@@ -12,7 +12,7 @@ import { goToCallPage } from './callNavigation';
 import { isOutsideWorkingHours, isSupportOffline } from './demoScenario';
 
 /**
- * Flow in the widget: closed → welcome (how it works + name) → translator (female / male / no preference) → (call page)
+ * Flow in the widget: closed → welcome (how it works + name + Terms & Conditions) → translator (female / male / no preference) → (call page)
  *                     ↘ offline (support unavailable right now, demo scenario): only a message and Close
  *                     ↘ outside working hours (demo scenario): the working hours and Close
  *
@@ -28,6 +28,7 @@ export default function App() {
   const [translatorGender, setTranslatorGender] = useState<TranslatorGender>('any');
   // Kept here, so it is still filled in after going back from the translator step.
   const [userName, setUserName] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +74,14 @@ export default function App() {
     switch (step) {
       case 'welcome':
         return (
-          <WelcomeScreen t={t} name={userName} onNameChange={setUserName} onNext={() => setStep('translator')} />
+          <WelcomeScreen
+            t={t}
+            name={userName}
+            onNameChange={setUserName}
+            termsAccepted={termsAccepted}
+            onTermsChange={setTermsAccepted}
+            onNext={() => setStep('translator')}
+          />
         );
       case 'translator':
         return (

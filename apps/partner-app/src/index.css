@@ -1993,3 +1993,10 @@ select.input {
 }
 
 .call-demo-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Admin: availability hours of a company */
+.availability-form { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.availability-days { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.availability-day-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 16px; }
+.availability-times { display: flex; flex-wrap: wrap; gap: 16px; }
+.availability-times .field { min-width: 160px; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AdminPage, CallRecord, Company, Consultant, Language, ReportSettings } from '../../types';
+import type { AdminPage, AvailabilityHours, CallRecord, Company, Consultant, Language, ReportSettings } from '../../types';
 import type { Translation } from '../../i18n';
 import Header from '../../components/Header/Header';
 import { BuildingIcon, ChartIcon } from '../../components/icons';
@@ -21,6 +21,8 @@ type AdminAppProps = {
   onRemoveConsultant: (consultantId: string) => void;
   onSaveReportSettings: (companyId: string, settings: ReportSettings | undefined) => void;
   onSendAccessDetails: (consultantId: string) => void;
+  onSetCompanyActive: (companyId: string, active: boolean) => void;
+  onSaveAvailability: (companyId: string, hours: AvailabilityHours) => void;
   onLogout: () => void;
   onAnnounce: (message: string) => void;
 };
@@ -38,6 +40,8 @@ export default function AdminApp({
   onRemoveConsultant,
   onSaveReportSettings,
   onSendAccessDetails,
+  onSetCompanyActive,
+  onSaveAvailability,
   onLogout,
   onAnnounce,
 }: AdminAppProps) {
@@ -98,6 +102,8 @@ export default function AdminApp({
           onRemoveConsultant={onRemoveConsultant}
           onSaveReportSettings={onSaveReportSettings}
           onSendAccessDetails={onSendAccessDetails}
+          onSetActive={onSetCompanyActive}
+          onSaveAvailability={onSaveAvailability}
           onAnnounce={onAnnounce}
         />
       );

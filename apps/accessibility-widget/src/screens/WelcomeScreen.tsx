@@ -8,23 +8,27 @@ type Props = {
   t: Translation;
   name: string;
   onNameChange: (name: string) => void;
+  termsAccepted: boolean;
+  onTermsChange: (accepted: boolean) => void;
   onNext: () => void;
 };
 
 /**
  * First screen: how the assistance works (partner + translator together in one video call)
- * and the only thing we ask for, the user's name. No sign-in; nothing is sent or stored anywhere
- * in this prototype. "Next" goes on to the translator choice.
+ * and what we ask for: the user's name and the agreement to the Terms & Conditions (both required).
+ * No sign-in; nothing is sent or stored anywhere in this prototype. "Next" goes on to the translator choice.
  */
-export default function WelcomeScreen({ t, name, onNameChange, onNext }: Props) {
+export default function WelcomeScreen({ t, name, onNameChange, termsAccepted, onTermsChange, onNext }: Props) {
   const [showError, setShowError] = useState(false);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (name.trim()) {
+    if (name.trim() && termsAccepted) {
       onNext();
     } else {
       setShowError(true);
+      // Focus the first field that needs attention.
+      document.getElementById(name.trim() ? 'terms' : 'user-name')?.focus();
     }
   }
 
@@ -74,14 +78,39 @@ export default function WelcomeScreen({ t, name, onNameChange, onNext }: Props) 
             value={name}
             onChange={(e) => onNameChange(e.target.value)}
             aria-invalid={showError && !name.trim()}
-            aria-describedby={showError ? 'name-error' : undefined}
+            aria-describedby={showError && !name.trim() ? 'name-error' : undefined}
           />
         </div>
-        {showError && (
+        {showError && !name.trim() && (
           <p id="name-error" className="field-error" role="alert">
             {t.nameError}
           </p>
         )}
+
+        <div className="terms-field">
+          <label className="terms-label" htmlFor="terms">
+            <input
+              id="terms"
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => onTermsChange(e.target.checked)}
+              aria-invalid={showError && !termsAccepted}
+              aria-describedby={showError && !termsAccepted ? 'terms-error' : undefined}
+            />
+            <span>
+              {t.termsPrefix}
+              <a href="/terms.html" target="_blank" rel="noopener noreferrer">
+                {t.termsLink}
+                <span className="visually-hidden"> {t.termsNewTab}</span>
+              </a>
+            </span>
+          </label>
+          {showError && !termsAccepted && (
+            <p id="terms-error" className="field-error" role="alert">
+              {t.termsError}
+            </p>
+          )}
+        </div>
       </form>
     </Screen>
   );

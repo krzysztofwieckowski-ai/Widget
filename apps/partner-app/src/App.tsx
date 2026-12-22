@@ -10,11 +10,18 @@ import type {
   Partner,
   PartnerStatus,
   ReportSettings,
+  AvailabilityHours,
 } from './types';
 import { getDirection, translations } from './i18n';
 import { createIncomingCall, getRoutingResult, initialCallHistory } from './mock/calls';
-import { createId, generateCompanyKey, initialCompanies, initialConsultants } from './mock/companies';
-import { authenticate } from './mock/partner';
+import {
+  createId,
+  DEFAULT_AVAILABILITY,
+  generateCompanyKey,
+  initialCompanies,
+  initialConsultants,
+} from './mock/companies';
+import { authenticate, type LoginFailure } from './mock/partner';
 import { displayName } from './utils/format';
 import { RINGTONE_MAX_MS, startRingtone, stopRingtone, unlockAudio } from './utils/ringtone';
 import {
@@ -124,25 +131,36 @@ export default function App() {
     setCallNotRouted(false);
   }
 
-  /** Returns false when the login is rejected (empty password or neither "admin" nor an email). */
-  function handleLogin(login: string, password: string) {
+  /**
+   * Returns why the login is rejected, or null when it succeeds: 'invalid' (empty password or neither
+   * "admin" nor an email) or 'company-inactive' (the consultant's company was deactivated by the admin).
+   */
+  function handleLogin(login: string, password: string): LoginFailure | null {
     const result = authenticate(login, password, consultants);
-    if (!result) return false;
+    if (!result) return 'invalid';
     if (result.role === 'admin') {
       setIsAdmin(true);
-      return true;
+      return null;
     }
+    if (companies.find((c) => c.id === result.partner.companyId)?.active === false) return 'company-inactive';
     // The login click is a user gesture: unlock audio so later calls can ring even in a background tab,
     // and ask once for permission to show system notifications for incoming calls.
     unlockAudio();
     requestNotificationPermission();
     setPartner(result.partner);
     setPage('dashboard');
-    return true;
+    return null;
   }
 
   function createCompany(name: string): Company {
-    const company: Company = { id: createId('company'), name, key: generateCompanyKey(), createdAt: new Date().toISOString() };
+    const company: Company = {
+      id: createId('company'),
+      name,
+      key: generateCompanyKey(),
+      createdAt: new Date().toISOString(),
+      active: true,
+      availability: { ...DEFAULT_AVAILABILITY },
+    };
     setCompanies((current) => [...current, company]);
     return company;
   }
@@ -159,6 +177,14 @@ export default function App() {
 
   function saveReportSettings(companyId: string, settings: ReportSettings | undefined) {
     setCompanies((current) => current.map((c) => (c.id === companyId ? { ...c, reportSettings: settings } : c)));
+  }
+
+  function setCompanyActive(companyId: string, active: boolean) {
+    setCompanies((current) => current.map((c) => (c.id === companyId ? { ...c, active } : c)));
+  }
+
+  function saveAvailability(companyId: string, availability: AvailabilityHours) {
+    setCompanies((current) => current.map((c) => (c.id === companyId ? { ...c, availability } : c)));
   }
 
   /** Mock: records that the access details were sent; nothing is really e-mailed. */
@@ -355,6 +381,8 @@ export default function App() {
           onRemoveConsultant={removeConsultant}
           onSaveReportSettings={saveReportSettings}
           onSendAccessDetails={sendAccessDetails}
+          onSetCompanyActive={setCompanyActive}
+          onSaveAvailability={saveAvailability}
           onLogout={handleLogout}
           onAnnounce={announce}
         />

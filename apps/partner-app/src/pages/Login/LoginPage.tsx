@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { Language } from '../../types';
 import type { Translation } from '../../i18n';
+import type { LoginFailure } from '../../mock/partner';
 import LanguageSwitcher from '../../components/LanguageSwitcher/LanguageSwitcher';
 import { AccessibilityIcon, EyeIcon, EyeOffIcon } from '../../components/icons';
 
@@ -8,8 +9,8 @@ type LoginPageProps = {
   t: Translation;
   language: Language;
   onLanguageChange: (language: Language) => void;
-  /** Returns false when the login is rejected. */
-  onLogin: (login: string, password: string) => boolean;
+  /** Returns why the login is rejected, or null when it succeeds. */
+  onLogin: (login: string, password: string) => LoginFailure | null;
 };
 
 /** Mock login: "admin" opens the Admin Panel, any other valid email the Partner Portal; any password. */
@@ -17,11 +18,12 @@ export default function LoginPage({ t, language, onLanguageChange, onLogin }: Lo
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [failure, setFailure] = useState<LoginFailure | null>(null);
+  const hasError = failure !== null;
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setHasError(!onLogin(email, password));
+    setFailure(onLogin(email, password));
   }
 
   const passwordToggleLabel = showPassword ? t.hidePassword : t.showPassword;
@@ -50,7 +52,7 @@ export default function LoginPage({ t, language, onLanguageChange, onLogin }: Lo
 
           {hasError && (
             <p id="login-error" className="form-error" role="alert">
-              {t.loginError}
+              {failure === 'company-inactive' ? t.loginCompanyInactive : t.loginError}
             </p>
           )}
 

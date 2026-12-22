@@ -10,6 +10,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ADMIN_LOGIN = 'admin';
 const PARTNER_LOGIN = 'partner';
 
+/** Why a login is rejected (the Partner Portal shows a different message for each). */
+export type LoginFailure = 'invalid' | 'company-inactive';
+
 export type LoginResult = { role: 'admin' } | { role: 'partner'; partner: Partner } | null;
 
 export function isValidEmail(email: string) {

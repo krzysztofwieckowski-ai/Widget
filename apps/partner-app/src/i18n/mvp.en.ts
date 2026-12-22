@@ -36,10 +36,22 @@ export const mvpEn = {
   // Login (MWA-638, MWA-641, MWA-668)
   loginTitle: 'Log in',
   loginDescription: 'Log in to the Partner portal or the Admin panel.',
-  loginHintDemo: 'Demo: “admin” opens the Admin panel, “partner” or a Partner’s e-mail the Partner portal. Any password.',
   password: 'Password',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+  demoAccounts: 'Demo accounts (any password)',
+  demoAccountList: [
+    ['admin', 'Admin panel'],
+    ['partner', 'Partner, Al Rawdah Bank: working hours Sun–Thu, every call status'],
+    ['nasser@example.com', 'Partner, Sahl Telecom: Full time, no calls yet'],
+    ['yazeed@example.com', 'Partner, Al Rawdah Bank – Dammam branch'],
+    ['reem@example.com', 'Invited, no password yet → login error'],
+    ['huda@example.com', 'Deactivated Partner → login error'],
+    ['sami@example.com', 'Partner of a deactivated establishment → login error'],
+  ] as [string, string][],
+  demoLockHint: 'Five failed logins with the same e-mail lock it for 15 minutes.',
+  useAccount: (login: string) => `Use ${login}`,
+  simulateSystemLogout: 'Simulate logout by the system',
   forgotPassword: 'Forgot password?',
   loginError: 'The email or password you entered is incorrect. Please check for typos and try again.',
   loginLocked: (minutes: number) =>

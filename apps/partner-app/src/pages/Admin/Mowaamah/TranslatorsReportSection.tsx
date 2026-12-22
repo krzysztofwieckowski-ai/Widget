@@ -8,10 +8,10 @@ import { DownloadIcon } from '../../../components/icons';
 
 const PAGE_SIZE = 10;
 
-type TranslatorsReportPageProps = { m: MvpText; language: Language; onAnnounce: (message: string) => void };
+type TranslatorsReportSectionProps = { m: MvpText; language: Language; onAnnounce: (message: string) => void };
 
 /** Translators report of the Mowaamah app (MWA-652, BE MWA-713; same rows and columns as the MWA-515 SQL). */
-export default function TranslatorsReportPage({ m, language, onAnnounce }: TranslatorsReportPageProps) {
+export default function TranslatorsReportSection({ m, language, onAnnounce }: TranslatorsReportSectionProps) {
   const today = new Date();
   const monthAgo = new Date();
   monthAgo.setDate(today.getDate() - 30);
@@ -64,17 +64,9 @@ export default function TranslatorsReportPage({ m, language, onAnnounce }: Trans
   }
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div>
-          <h1 className="page-title" tabIndex={-1} data-page-heading>
-            {m.translatorsReport}
-          </h1>
-          <p className="muted">{m.translatorsReportIntro}</p>
-        </div>
-      </div>
-
       <section className="panel">
+        <h2 className="panel-title">{m.translatorsReport}</h2>
+        <p className="muted">{m.translatorsReportIntro}</p>
         <div className="report-filters">
           <div className="form-field">
             <label className="form-label" htmlFor="tr-start">
@@ -179,6 +171,5 @@ export default function TranslatorsReportPage({ m, language, onAnnounce }: Trans
           )
         )}
       </section>
-    </div>
   );
 }

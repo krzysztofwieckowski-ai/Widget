@@ -10,12 +10,14 @@ type LoginPageProps = {
   onLanguageChange: (language: Language) => void;
   /** Returns why the login is rejected, or null when it succeeds. */
   onLogin: (login: string, password: string) => { failure: LoginFailure; minutes?: number } | null;
+  /** Shown after a logout by the system (MWA-642: one general message in the MVP). */
+  systemLogout: boolean;
 };
 
 type View = 'login' | 'forgot' | 'forgot-sent';
 
 /** Login (MWA-638) and Forgot password (MWA-668). Mock: any password works. */
-export default function LoginPage({ m, language, onLanguageChange, onLogin }: LoginPageProps) {
+export default function LoginPage({ m, language, onLanguageChange, onLogin, systemLogout }: LoginPageProps) {
   const [view, setView] = useState<View>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -60,6 +62,8 @@ export default function LoginPage({ m, language, onLanguageChange, onLogin }: Lo
               </h1>
               <p className="muted">{m.loginDescription}</p>
             </div>
+
+            {systemLogout && !error && <p className="inline-info">{m.loggedOutBySystem}</p>}
 
             <div className={`form-field${error ? ' form-field--error' : ''}`}>
               <label htmlFor="email" className="form-label">
@@ -118,7 +122,33 @@ export default function LoginPage({ m, language, onLanguageChange, onLogin }: Lo
             <button type="button" className="text-button login-forgot" onClick={() => setView('forgot')}>
               {m.forgotPassword}
             </button>
-            <p className="form-hint">{m.loginHintDemo}</p>
+            <div className="demo-accounts" role="group" aria-labelledby="demo-accounts-title">
+              <p id="demo-accounts-title" className="demo-box-title">
+                {m.demoAccounts}
+              </p>
+              <ul>
+                {m.demoAccountList.map(([login, description]) => (
+                  <li key={login}>
+                    <button
+                      type="button"
+                      className="demo-account"
+                      aria-label={m.useAccount(login)}
+                      onClick={() => {
+                        setEmail(login);
+                        setPassword('demo');
+                        setError(null);
+                      }}
+                    >
+                      <span dir="ltr" className="demo-account-login">
+                        {login}
+                      </span>
+                      <span className="demo-account-text">{description}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="form-hint">{m.demoLockHint}</p>
+            </div>
           </form>
         )}
 

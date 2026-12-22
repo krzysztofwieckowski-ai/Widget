@@ -20,6 +20,7 @@ type DashboardPageProps = {
   onDeclineCall: () => void;
   onSimulateCall: () => void;
   onSimulateConnectionLoss: () => void;
+  onSimulateSystemLogout: () => void;
   isRinging: boolean;
   onSilenceRingtone: () => void;
   callNotRouted: boolean;
@@ -46,6 +47,7 @@ export default function DashboardPage({
   onDeclineCall,
   onSimulateCall,
   onSimulateConnectionLoss,
+  onSimulateSystemLogout,
   isRinging,
   onSilenceRingtone,
   callNotRouted,
@@ -119,6 +121,9 @@ export default function DashboardPage({
                     onClick={onSimulateConnectionLoss}
                   >
                     {m.simulateConnectionLoss}
+                  </button>
+                  <button type="button" className="button button--ghost button--small" onClick={onSimulateSystemLogout}>
+                    {m.simulateSystemLogout}
                   </button>
                 </div>
                 {callNotRouted && <Notice>{m.callNotRouted}</Notice>}

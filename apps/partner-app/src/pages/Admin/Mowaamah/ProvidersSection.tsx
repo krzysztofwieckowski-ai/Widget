@@ -13,7 +13,7 @@ const PAGE_SIZE = 10;
 type Filter = 'ALL' | SupportType;
 
 /** Translators and volunteers of the Mowaamah app, read-only (MWA-650, BE MWA-714). */
-export default function ProvidersPage({ m, language }: { m: MvpText; language: Language }) {
+export default function ProvidersSection({ m, language }: { m: MvpText; language: Language }) {
   const [filter, setFilter] = useState<Filter>('ALL');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -34,19 +34,10 @@ export default function ProvidersPage({ m, language }: { m: MvpText; language: L
   ];
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div>
-          <h1 className="page-title" tabIndex={-1} data-page-heading>
-            {m.providers}
-          </h1>
-          <p className="muted">{m.providersIntro}</p>
-        </div>
-      </div>
-
-      <Notice>{m.assignmentOnHold}</Notice>
-
       <section className="panel">
+        <h2 className="panel-title">{m.providers}</h2>
+        <p className="muted">{m.providersIntro}</p>
+        <Notice>{m.assignmentOnHold}</Notice>
         <div className="list-toolbar">
           <div className="segmented" role="group" aria-label={m.supportType}>
             {filters.map((option) => (
@@ -116,6 +107,5 @@ export default function ProvidersPage({ m, language }: { m: MvpText; language: L
         )}
         <Pagination m={m} page={current} pageCount={pageCount} onChange={setPage} />
       </section>
-    </div>
   );
 }

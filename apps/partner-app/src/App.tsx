@@ -69,6 +69,7 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('');
   const [isRinging, setIsRinging] = useState(false);
   const [startModal, setStartModal] = useState<{ connectionLost: boolean } | null>(null);
+  const [systemLogout, setSystemLogout] = useState(false);
   const failedLogins = useRef<Record<string, { count: number; lockedUntil?: number }>>({});
 
   const isFirstRender = useRef(true);
@@ -144,6 +145,7 @@ export default function App() {
     }
 
     failedLogins.current[key] = { count: 0 };
+    setSystemLogout(false);
     if (result.role === 'admin') {
       setIsAdmin(true);
       return null;
@@ -157,7 +159,8 @@ export default function App() {
     return null;
   }
 
-  function handleLogout() {
+  function handleLogout(bySystem = false) {
+    setSystemLogout(bySystem);
     stopAlerting();
     setIsAdmin(false);
     setPartner(null);
@@ -349,6 +352,7 @@ export default function App() {
             onDeclineCall={declineCall}
             onSimulateCall={simulateIncomingCall}
             onSimulateConnectionLoss={simulateConnectionLoss}
+            onSimulateSystemLogout={() => handleLogout(true)}
             isRinging={isRinging}
             onSilenceRingtone={() => setIsRinging(false)}
             callNotRouted={callNotRouted}
@@ -385,7 +389,7 @@ export default function App() {
           onUpdatePartner={updatePartner}
           onResendInvitation={resendInvitation}
           onSetPartnerDeactivated={setPartnerDeactivated}
-          onLogout={handleLogout}
+          onLogout={() => handleLogout()}
           onAnnounce={announce}
         />
       ) : partner ? (
@@ -405,7 +409,7 @@ export default function App() {
             ]}
             currentKey={page === 'dashboard' || page === 'history' ? page : null}
             onNavigate={navigate}
-            onLogout={handleLogout}
+            onLogout={() => handleLogout()}
             inCall={
               page === 'call' ? (
                 <p className="header-in-call">
@@ -429,7 +433,7 @@ export default function App() {
           />
         </div>
       ) : (
-        <LoginPage m={m} language={language} onLanguageChange={setLanguage} onLogin={handleLogin} />
+        <LoginPage m={m} language={language} onLanguageChange={setLanguage} onLogin={handleLogin} systemLogout={systemLogout} />
       )}
 
       <div className="visually-hidden" role="status" aria-live="polite">

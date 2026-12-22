@@ -55,6 +55,16 @@ const SEED: Seed[] = [
   [24, '16:12', 'company-001', null, 0, 'MISSED'],
   [27, '11:02', 'company-001', 'consultant-002', seconds(12, 5), 'COMPLETED'],
   [30, '09:14', 'company-001', 'consultant-001', seconds(8, 2), 'COMPLETED'],
+  [36, '10:10', 'company-001', 'consultant-002', seconds(4, 50), 'COMPLETED'],
+  [41, '13:55', 'company-001', 'consultant-001', 0, 'CANCELLED'],
+  [1, '09:20', 'company-002', null, 0, 'MISSED'],
+  [5, '16:40', 'company-002', 'consultant-003', seconds(1, 5), 'FAILED'],
+  [7, '11:15', 'company-002', 'consultant-003', 0, 'CANCELLED'],
+  [20, '08:45', 'company-004', 'consultant-008', seconds(10, 30), 'COMPLETED'],
+  [22, '12:00', 'company-004', 'consultant-009', seconds(6, 12), 'COMPLETED'],
+  [25, '14:30', 'company-004', null, 0, 'MISSED'],
+  [3, '10:00', 'company-006', 'consultant-010', seconds(5, 5), 'COMPLETED'],
+  [4, '09:30', 'company-006', 'consultant-010', 0, 'CANCELLED'],
 ];
 
 /** Calls handled before this session (newest first), across establishments, for history and reports. */

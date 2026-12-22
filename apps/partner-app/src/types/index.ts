@@ -13,7 +13,7 @@ export type CallEndReason = 'USER_LEFT' | 'TRANSLATOR_LEFT' | 'CONNECTION_LOST';
 export type Page = 'dashboard' | 'call' | 'callEnded' | 'history';
 
 /** Admin panel screens. */
-export type AdminPage = 'companies' | 'new-company' | 'company' | 'translators-report' | 'providers';
+export type AdminPage = 'companies' | 'new-company' | 'company' | 'mowaamah';
 
 /** Working hours of an establishment (MWA-721). Times are KSA time (Riyadh, GMT+3). */
 export type WorkingHours =

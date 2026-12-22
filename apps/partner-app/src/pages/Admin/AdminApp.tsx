@@ -15,10 +15,9 @@ import EstablishmentsPage from './Establishments/EstablishmentsPage';
 import EstablishmentForm from './Establishments/EstablishmentForm';
 import EstablishmentPage from './Establishment/EstablishmentPage';
 import type { PartnerInput } from './Establishment/PartnersSection';
-import TranslatorsReportPage from './Mowaamah/TranslatorsReportPage';
-import ProvidersPage from './Mowaamah/ProvidersPage';
+import MowaamahPage from './Mowaamah/MowaamahPage';
 
-type NavKey = 'companies' | 'translators-report' | 'providers';
+type NavKey = 'companies' | 'mowaamah';
 
 type AdminAppProps = {
   m: MvpText;
@@ -41,7 +40,7 @@ type AdminAppProps = {
 
 /**
  * Admin panel (epic MWA-640): establishments (list, add, establishment page with its sections)
- * and the Mowaamah app section (translators report, translators and volunteers).
+ * and the Mowaamah app tab (translators report, translators and volunteers).
  */
 export default function AdminApp({
   m,
@@ -180,8 +179,7 @@ export default function AdminApp({
         />
       );
     }
-    if (page === 'translators-report') return <TranslatorsReportPage m={m} language={language} onAnnounce={onAnnounce} />;
-    if (page === 'providers') return <ProvidersPage m={m} language={language} />;
+    if (page === 'mowaamah') return <MowaamahPage m={m} language={language} onAnnounce={onAnnounce} />;
     return (
       <EstablishmentsPage
         m={m}
@@ -202,8 +200,7 @@ export default function AdminApp({
         title={m.adminPanel}
         items={[
           { key: 'companies', label: m.navEstablishments },
-          { key: 'translators-report', label: m.navTranslatorsReport },
-          { key: 'providers', label: m.navProviders },
+          { key: 'mowaamah', label: m.navMowaamahApp },
         ]}
         currentKey={navKey}
         onNavigate={navigate}

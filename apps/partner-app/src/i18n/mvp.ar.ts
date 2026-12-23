@@ -76,7 +76,7 @@ export const mvpAr: MvpText = {
   phone: 'رقم الجوال',
   workingHours: 'ساعات العمل',
   fullTime: 'طوال الوقت',
-  profileReadOnly: 'يقوم المسؤول بتعديل بياناتك.',
+  profileReadOnly: 'يمكن للمسؤول تعديل بياناتك.',
   availability: 'التوفر',
   availableForCalls: 'متاح لاستقبال المكالمات',
   availableHint: 'تستقبل المكالمات من الموقع الإلكتروني لمنشأتك.',
@@ -107,6 +107,12 @@ export const mvpAr: MvpText = {
     CANCELLED: 'ملغاة',
     MISSED: 'فائتة',
     FAILED: 'فاشلة',
+  },
+  outcomeHints: {
+    COMPLETED: 'تم الاتصال وانتهت المكالمة بشكل طبيعي.',
+    CANCELLED: 'انتهت المكالمة قبل أن يتم الاتصال.',
+    MISSED: 'لم يرد أحد على المكالمة.',
+    FAILED: 'تعذّر إجراء المكالمة أو انقطعت بسبب مشكلة تقنية.',
   },
   minutesSeconds: (m, s) => (m > 0 ? `${m} د ${s} ث` : `${s} ث`),
 

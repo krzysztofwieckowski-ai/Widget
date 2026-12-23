@@ -3,13 +3,20 @@ import type { MvpText } from '../../i18n';
 import { formatDateTime, formatShortDuration } from '../../utils/format';
 import OutcomeBadge from '../OutcomeBadge/OutcomeBadge';
 
-type CallsTableProps = { m: MvpText; language: Language; calls: CallRecord[]; caption: string };
+type CallsTableProps = {
+  m: MvpText;
+  language: Language;
+  calls: CallRecord[];
+  caption: string;
+  /** False on the Partner dashboard: the Partner sees only their own calls, so the column would repeat their name. */
+  showPartner?: boolean;
+};
 
 /**
  * Calls of one establishment: date and time (KSA), call ID, Partner, duration, status (MWA-723, MWA-724).
  * A Missed call has an empty Partner column; the Partner name is the one from the time of the call.
  */
-export default function CallsTable({ m, language, calls, caption }: CallsTableProps) {
+export default function CallsTable({ m, language, calls, caption, showPartner = true }: CallsTableProps) {
   return (
     <div className="table-wrap">
       <table className="data-table">
@@ -18,7 +25,7 @@ export default function CallsTable({ m, language, calls, caption }: CallsTablePr
           <tr>
             <th scope="col">{m.dateTime}</th>
             <th scope="col">{m.callId}</th>
-            <th scope="col">{m.partner}</th>
+            {showPartner && <th scope="col">{m.partner}</th>}
             <th scope="col">{m.duration}</th>
             <th scope="col">{m.status}</th>
           </tr>
@@ -32,7 +39,7 @@ export default function CallsTable({ m, language, calls, caption }: CallsTablePr
                 <td>
                   <span dir="ltr">{call.callId}</span>
                 </td>
-                <td>{partnerName ?? <span className="muted" aria-label="—">{m.dash}</span>}</td>
+                {showPartner && <td>{partnerName ?? <span className="muted" aria-label="—">{m.dash}</span>}</td>}
                 <td>
                   {call.durationSeconds > 0 ? (
                     <span className="tabular">{formatShortDuration(call.durationSeconds, m)}</span>

@@ -57,6 +57,14 @@ const SEED: Seed[] = [
   [30, '09:14', 'company-001', 'consultant-001', seconds(8, 2), 'COMPLETED'],
   [36, '10:10', 'company-001', 'consultant-002', seconds(4, 50), 'COMPLETED'],
   [41, '13:55', 'company-001', 'consultant-001', 0, 'CANCELLED'],
+  // Abdullah (demo Partner): every call status on his Recent calls, and more than one page (23.12).
+  // A Missed call keeps the Partner it was offered to (for his own list), but the Partner name stays empty in reports.
+  [1, '17:30', 'company-001', 'consultant-001', 0, 'MISSED'],
+  [3, '09:05', 'company-001', 'consultant-001', 37, 'FAILED'],
+  [10, '16:20', 'company-001', 'consultant-001', seconds(5, 30), 'COMPLETED'],
+  [19, '10:40', 'company-001', 'consultant-001', 0, 'CANCELLED'],
+  [33, '12:10', 'company-001', 'consultant-001', 0, 'MISSED'],
+  [38, '15:05', 'company-001', 'consultant-001', seconds(2, 10), 'FAILED'],
   [1, '09:20', 'company-002', null, 0, 'MISSED'],
   [5, '16:40', 'company-002', 'consultant-003', seconds(1, 5), 'FAILED'],
   [7, '11:15', 'company-002', 'consultant-003', 0, 'CANCELLED'],
@@ -103,8 +111,8 @@ export const initialCallHistory: CallRecord[] = SEED.map(([days, time, companyId
     endedAt: daysAgo(days, time),
     companyId,
     consultantId: consultant?.id,
-    partnerName: consultant?.name,
-    partnerNameAr: consultant?.nameAr,
+    partnerName: outcome === 'MISSED' ? undefined : consultant?.name,
+    partnerNameAr: outcome === 'MISSED' ? undefined : consultant?.nameAr,
     durationSeconds,
     outcome,
   };

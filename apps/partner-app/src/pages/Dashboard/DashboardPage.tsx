@@ -26,13 +26,13 @@ type DashboardPageProps = {
   isRinging: boolean;
   onSilenceRingtone: () => void;
   callNotRouted: boolean;
-  /** Calls of the Partner's establishment, newest first (MWA-724). */
+  /** Calls taken by this Partner, newest first (MWA-724; decision 23.12: only own calls). */
   history: CallRecord[];
   endedNotice: string | null;
   onDismissEndedCall: () => void;
 };
 
-/** Recent calls are the Partner's only call history (decision 23.12): all calls of the establishment, paginated. */
+/** Recent calls are the Partner's only call history (decision 23.12): only the Partner's own calls, paginated. */
 const PAGE_SIZE = 10;
 
 /** Partner dashboard (MWA-730): incoming calls, recent calls, profile (read-only) and the availability switch. */
@@ -64,11 +64,10 @@ export default function DashboardPage({
 
   return (
     <>
-      <div className="page-banner">
-        <h1 className="page-banner-title" tabIndex={-1} data-page-heading>
-          {m.dashboard}
-        </h1>
-      </div>
+      {/* No visible "Dashboard" banner (23.12); the heading stays for screen readers and focus after navigation. */}
+      <h1 className="visually-hidden" tabIndex={-1} data-page-heading>
+        {m.dashboard}
+      </h1>
 
       <div className="page">
         {endedNotice && (
@@ -142,7 +141,7 @@ export default function DashboardPage({
                 </div>
               ) : (
                 <>
-                  <CallsTable m={m} language={language} calls={pageItems} caption={m.recentCalls} />
+                  <CallsTable m={m} language={language} calls={pageItems} caption={m.recentCalls} showPartner={false} />
                   <Pagination m={m} page={current} pageCount={pageCount} onChange={setCallsPage} />
                 </>
               )}

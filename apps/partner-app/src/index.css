@@ -2550,3 +2550,22 @@ body {
   .navbar-actions { gap: 16px; }
   .page { padding: 20px 16px 40px; }
 }
+
+/* ---------- Status tooltips (23.12.2026) ---------- */
+.status-tip { position: relative; display: inline-flex; align-items: center; border-radius: 999px; outline: none; cursor: help; }
+.status-tip:focus-visible { box-shadow: 0 0 0 3px #1f4d38; }
+.status-tip .pill { transition: box-shadow 0.12s; }
+.status-tip:hover .pill { box-shadow: 0 0 0 1.5px currentColor; }
+.status-tip-text {
+  position: absolute; inset-inline-end: 0; bottom: calc(100% + 8px); z-index: 20;
+  width: max-content; max-width: 260px; padding: 8px 10px; border-radius: 8px;
+  background: #1f2430; color: #fff; font-size: 0.85rem; font-weight: 400; line-height: 1.35; white-space: normal;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.18);
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s, visibility 0.12s;
+  pointer-events: none;
+}
+.status-tip:hover .status-tip-text,
+.status-tip:focus-visible .status-tip-text { opacity: 1; visibility: visible; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .status-tip-text { transition: none; } }
+/* Tables with status tooltips must not clip them. */
+.table-wrap:has(.status-tip) { overflow: visible; }

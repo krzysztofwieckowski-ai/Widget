@@ -321,7 +321,8 @@ export default function App() {
     const companyName = company ? displayName(company, language) : '';
     // The Partner sees all calls of their establishment (MWA-724).
     const establishmentHistory = history
-      .filter((call) => call.companyId === currentPartner.companyId)
+      // The Partner sees only the calls they took (decision 23.12).
+      .filter((call) => call.companyId === currentPartner.companyId && call.consultantId === currentPartner.id)
       .sort((a, b) => b.endedAt.localeCompare(a.endedAt));
     const endReasonNotice = endReason
       ? { USER_LEFT: t.userLeftNotice, TRANSLATOR_LEFT: t.translatorLeftNotice, CONNECTION_LOST: t.connectionLostNotice }[endReason]

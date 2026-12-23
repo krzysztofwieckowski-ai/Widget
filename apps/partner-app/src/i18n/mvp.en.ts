@@ -79,7 +79,7 @@ export const mvpEn = {
   phone: 'Phone number',
   workingHours: 'Working hours',
   fullTime: 'Full time',
-  profileReadOnly: 'Your data is changed by the Admin.',
+  profileReadOnly: 'Your data can be changed by the Admin.',
   availability: 'Availability',
   availableForCalls: 'Available for calls',
   availableHint: 'You receive calls from your establishment’s website.',
@@ -110,6 +110,13 @@ export const mvpEn = {
     CANCELLED: 'Cancelled',
     MISSED: 'Missed',
     FAILED: 'Failed',
+  } satisfies Record<CallOutcome, string>,
+  /** Tooltip next to each call status (draft wording – final list in the video call epic). */
+  outcomeHints: {
+    COMPLETED: 'The call was connected and ended normally.',
+    CANCELLED: 'The call was ended before it was connected.',
+    MISSED: 'Nobody answered the call.',
+    FAILED: 'The call could not be connected or broke off because of a technical problem.',
   } satisfies Record<CallOutcome, string>,
   minutesSeconds: (m: number, s: number) => (m > 0 ? `${m} min ${s} s` : `${s} s`),
 

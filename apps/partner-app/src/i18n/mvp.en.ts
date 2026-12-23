@@ -12,7 +12,7 @@ export const mvpEn = {
   navEstablishments: 'Mowaamah Partners',
   navTranslatorsReport: 'Translators report',
   navProviders: 'Translators & volunteers',
-  navMowaamahApp: 'Mowaamah app',
+  navMowaamahApp: 'Mowaamah App',
   navDashboard: 'Dashboard',
 
   // Common

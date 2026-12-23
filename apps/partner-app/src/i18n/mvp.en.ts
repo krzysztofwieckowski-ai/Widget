@@ -14,7 +14,6 @@ export const mvpEn = {
   navProviders: 'Translators & volunteers',
   navMowaamahApp: 'Mowaamah app',
   navDashboard: 'Dashboard',
-  navCallHistory: 'Call history',
 
   // Common
   save: 'Save',
@@ -74,7 +73,6 @@ export const mvpEn = {
   noIncomingCallsHint: 'New accessibility calls for your establishment will appear here.',
   offlineHint: 'You are Offline and do not receive calls. Switch to Available to receive calls.',
   recentCalls: 'Recent calls',
-  viewHistory: 'View history',
   partner: 'Partner',
   establishment: 'Establishment',
   email: 'E-mail',
@@ -100,8 +98,7 @@ export const mvpEn = {
   simulateConnectionLoss: 'Simulate connection loss > 30 s',
   callNotRouted: 'The call was not routed to you because you are Offline.',
 
-  // Call history (MWA-725)
-  callHistory: 'Call history',
+  // Calls table (recent calls, reports)
   dateTime: 'Date and time',
   duration: 'Duration',
   callId: 'Call ID',

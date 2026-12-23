@@ -12,7 +12,6 @@ export const mvpAr: MvpText = {
   navProviders: 'المترجمون والمتطوعون',
   navMowaamahApp: 'تطبيق مواءمة',
   navDashboard: 'لوحة التحكم',
-  navCallHistory: 'سجل المكالمات',
 
   // Common
   save: 'حفظ',
@@ -71,7 +70,6 @@ export const mvpAr: MvpText = {
   noIncomingCallsHint: 'ستظهر هنا مكالمات الإتاحة الجديدة الخاصة بمنشأتك.',
   offlineHint: 'أنت غير متصل ولا تستقبل المكالمات. بدّل إلى «متاح» لاستقبال المكالمات.',
   recentCalls: 'المكالمات الأخيرة',
-  viewHistory: 'عرض السجل',
   partner: 'الشريك',
   establishment: 'المنشأة',
   email: 'البريد الإلكتروني',
@@ -97,8 +95,7 @@ export const mvpAr: MvpText = {
   simulateConnectionLoss: 'محاكاة انقطاع الاتصال لأكثر من 30 ثانية',
   callNotRouted: 'لم يتم تحويل المكالمة إليك لأنك غير متصل.',
 
-  // Call history
-  callHistory: 'سجل المكالمات',
+  // Calls table
   dateTime: 'التاريخ والوقت',
   duration: 'المدة',
   callId: 'رقم المكالمة',

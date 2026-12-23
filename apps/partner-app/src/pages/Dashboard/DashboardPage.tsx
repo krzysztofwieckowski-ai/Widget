@@ -1,7 +1,9 @@
-import type { CallRecord, IncomingCall as IncomingCallData, Language, Page, Partner, PartnerStatus, WorkingHours } from '../../types';
+import { useState } from 'react';
+import type { CallRecord, IncomingCall as IncomingCallData, Language, Partner, PartnerStatus, WorkingHours } from '../../types';
 import type { MvpText, Translation } from '../../i18n';
 import { displayName } from '../../utils/format';
-import { formatWorkingHours } from '../../utils/panel';
+import { formatWorkingHours, paginate } from '../../utils/panel';
+import Pagination from '../../components/Pagination/Pagination';
 import IncomingCall from '../../components/IncomingCall/IncomingCall';
 import Notice from '../../components/Notice/Notice';
 import CallsTable from '../../components/CallsTable/CallsTable';
@@ -28,10 +30,10 @@ type DashboardPageProps = {
   history: CallRecord[];
   endedNotice: string | null;
   onDismissEndedCall: () => void;
-  onNavigate: (page: Page) => void;
 };
 
-const RECENT_CALLS_COUNT = 3;
+/** Recent calls are the Partner's only call history (decision 23.12): all calls of the establishment, paginated. */
+const PAGE_SIZE = 10;
 
 /** Partner dashboard (MWA-730): incoming calls, recent calls, profile (read-only) and the availability switch. */
 export default function DashboardPage({
@@ -54,11 +56,11 @@ export default function DashboardPage({
   history,
   endedNotice,
   onDismissEndedCall,
-  onNavigate,
 }: DashboardPageProps) {
   const isAvailable = partner.status === 'AVAILABLE';
   const isBusy = partner.status === 'BUSY';
-  const recentCalls = history.slice(0, RECENT_CALLS_COUNT);
+  const [callsPage, setCallsPage] = useState(1);
+  const { pageItems, pageCount, current } = paginate(history, callsPage, PAGE_SIZE);
 
   return (
     <>
@@ -131,18 +133,18 @@ export default function DashboardPage({
             </section>
 
             <section aria-labelledby="recent-calls-title">
-              <div className="section-head">
-                <h2 id="recent-calls-title" className="section-title">
-                  {m.recentCalls}
-                </h2>
-                <button type="button" className="text-button" onClick={() => onNavigate('history')}>
-                  {m.viewHistory}
-                </button>
-              </div>
-              {recentCalls.length === 0 ? (
-                <p className="panel muted">{m.noCalls}</p>
+              <h2 id="recent-calls-title" className="section-title">
+                {m.recentCalls}
+              </h2>
+              {history.length === 0 ? (
+                <div className="empty-panel">
+                  <p>{m.noCalls}</p>
+                </div>
               ) : (
-                <CallsTable m={m} language={language} calls={recentCalls} caption={m.recentCalls} />
+                <>
+                  <CallsTable m={m} language={language} calls={pageItems} caption={m.recentCalls} />
+                  <Pagination m={m} page={current} pageCount={pageCount} onChange={setCallsPage} />
+                </>
               )}
             </section>
           </div>

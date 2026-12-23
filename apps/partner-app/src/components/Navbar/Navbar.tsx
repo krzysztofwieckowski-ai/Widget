@@ -49,7 +49,7 @@ export default function Navbar<K extends string>({
           <span className="navbar-title">{title}</span>
         </div>
 
-        {inCall ?? (
+        {inCall ?? (items.length > 0 ? (
           <nav className="navbar-nav" aria-label={title}>
             <ul>
               {items.map((item) => (
@@ -72,7 +72,9 @@ export default function Navbar<K extends string>({
               ))}
             </ul>
           </nav>
-        )}
+        ) : (
+          <span className="navbar-spacer" />
+        ))}
 
         <div className="navbar-actions">
           <button

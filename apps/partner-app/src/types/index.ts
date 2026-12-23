@@ -10,7 +10,7 @@ export type CallLanguage = 'Arabic' | 'English';
 export type CallEndReason = 'USER_LEFT' | 'TRANSLATOR_LEFT' | 'CONNECTION_LOST';
 
 /** Screens shown after login. There is no router: the current page is plain React state. */
-export type Page = 'dashboard' | 'call' | 'callEnded' | 'history';
+export type Page = 'dashboard' | 'call' | 'callEnded';
 
 /** Admin panel screens. */
 export type AdminPage = 'companies' | 'new-company' | 'company' | 'mowaamah';

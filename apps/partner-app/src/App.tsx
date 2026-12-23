@@ -29,7 +29,6 @@ import LoginPage from './pages/Login/LoginPage';
 import DashboardPage from './pages/Dashboard/DashboardPage';
 import CallPage, { type CallResult } from './pages/Call/CallPage';
 import CallEndedPage from './pages/CallEnded/CallEndedPage';
-import HistoryPage from './pages/History/HistoryPage';
 
 const LANGUAGE_STORAGE_KEY = 'partner-app:language';
 
@@ -50,7 +49,7 @@ function getInitialLanguage(): Language {
  * - Admin ("admin" + any password): Admin panel (epic MWA-640);
  * - Partner ("partner" or a Partner's e-mail): Partner panel (epic MWA-729).
  *
- * Partner flow: login → "Start receiving calls?" → dashboard → (simulate) incoming call → join → call → history.
+ * Partner flow: login → "Start receiving calls?" → dashboard (with recent calls) → (simulate) incoming call → join → call.
  * Everything is local React state; there is no backend and no router.
  */
 export default function App() {
@@ -335,8 +334,6 @@ export default function App() {
         ) : null;
       case 'callEnded':
         return <CallEndedPage t={t} onClose={() => navigate('dashboard')} />;
-      case 'history':
-        return <HistoryPage m={m} language={language} history={establishmentHistory} />;
       case 'dashboard':
         return (
           <DashboardPage
@@ -359,7 +356,6 @@ export default function App() {
             history={establishmentHistory}
             endedNotice={endedCall && (endReasonNotice ?? (endedCall.outcome === 'CANCELLED' ? t.callCancelledNotice : null))}
             onDismissEndedCall={() => setEndedCall(null)}
-            onNavigate={navigate}
           />
         );
     }
@@ -394,20 +390,13 @@ export default function App() {
         />
       ) : partner ? (
         <div className="app">
-          <Navbar<'dashboard' | 'history'>
+          <Navbar<'dashboard'>
             m={m}
             language={language}
             onLanguageChange={setLanguage}
             title={m.partnerPortal}
-            items={[
-              {
-                key: 'dashboard',
-                label: m.navDashboard,
-                badge: { count: incomingCall ? 1 : 0, badgeLabel: t.incomingCallBadge },
-              },
-              { key: 'history', label: m.navCallHistory },
-            ]}
-            currentKey={page === 'dashboard' || page === 'history' ? page : null}
+            items={[]}
+            currentKey={null}
             onNavigate={navigate}
             onLogout={() => handleLogout()}
             inCall={

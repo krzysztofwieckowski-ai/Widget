@@ -4,7 +4,7 @@
 > (epics MWA-639, MWA-640, MWA-729) and the FE drafts of 22.12: new navbar and light theme,
 > establishments (list, form, establishment page with Details / Working hours / Partners / Reports / Widget installation),
 > Mowaamah app section (Translators report, Translators and volunteers), Partner dashboard with the
-> „Start receiving calls?” modal, call history of the establishment, login lock and Forgot password.
+> „Start receiving calls?” modal, recent calls of the establishment (no separate call history page), login lock and Forgot password.
 > Demo logins are listed on the login page (Admin, Partners in different situations, blocked accounts). Any password.
 > The sections below describe the earlier PoC and are partly out of date.
 

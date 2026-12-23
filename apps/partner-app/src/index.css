@@ -2066,7 +2066,7 @@ body {
 .app-logo { width: 48px; height: 48px; flex-shrink: 0; }
 .navbar-title { font-size: 1.125rem; font-weight: 600; color: var(--mvp-text); }
 
-.navbar-nav { flex: 1; }
+.navbar-nav, .navbar-spacer { flex: 1; }
 .navbar-nav ul { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .navbar-link {

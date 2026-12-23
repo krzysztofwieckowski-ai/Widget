@@ -118,7 +118,6 @@ export default function WorkingHoursSection({ m, language, company, onSave }: Wo
         )}
 
         <p className="form-hint">{m.ksaTime}</p>
-        <p className="form-hint">{m.workingHoursOutOfScope}</p>
 
         <div className="form-actions">
           <button type="submit" className="button button--primary">

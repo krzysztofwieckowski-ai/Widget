@@ -199,7 +199,6 @@ export const mvpEn = {
   errTimeRange: 'The “From” time must be earlier than the “To” time.',
   workingHoursSaved: 'Working hours saved.',
   currentSetting: (value: string) => `Current setting: ${value}`,
-  workingHoursOutOfScope: 'Holidays, days off and different hours per day: post-MVP.',
 
   // Partners (new FE ticket #1, MWA-673, MWA-649)
   partners: 'Partners',

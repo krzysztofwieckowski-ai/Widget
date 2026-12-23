@@ -2592,3 +2592,21 @@ body {
 }
 .establishment-form .form-section-title + * { clear: both; }
 .establishment-form .text-input { background: #fff; }
+
+/* ---------- Establishment details: same three framed parts as the form (23.12.2026) ---------- */
+.details-groups { gap: 18px; }
+.details-group {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--mvp-line);
+  border-inline-start: 4px solid var(--mvp-green);
+  border-radius: 12px;
+  background: #f8f7fb;
+}
+.details-group > .details-group-title {
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--mvp-line);
+  color: var(--mvp-green);
+  font-size: 1.05rem;
+  font-weight: 700;
+}

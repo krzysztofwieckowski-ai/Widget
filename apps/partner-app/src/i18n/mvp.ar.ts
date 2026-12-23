@@ -195,7 +195,6 @@ export const mvpAr: MvpText = {
   errTimeRange: 'يجب أن يكون وقت «من» قبل وقت «إلى».',
   workingHoursSaved: 'تم حفظ ساعات العمل.',
   currentSetting: (value) => `الإعداد الحالي: ${value}`,
-  workingHoursOutOfScope: 'العطل والإجازات وساعات مختلفة لكل يوم: بعد الإصدار الأول.',
 
   // Partners
   partners: 'الشركاء',

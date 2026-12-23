@@ -2569,3 +2569,26 @@ body {
 @media (prefers-reduced-motion: reduce) { .status-tip-text { transition: none; } }
 /* Tables with status tooltips must not clip them. */
 .table-wrap:has(.status-tip) { overflow: visible; }
+
+/* ---------- Establishment form: three clearly separated parts (23.12.2026) ---------- */
+.establishment-form { gap: 18px; }
+.establishment-form .form-section {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--mvp-line);
+  border-inline-start: 4px solid var(--mvp-green);
+  border-radius: 12px;
+  background: #f8f7fb;
+}
+/* Float keeps the legend inside the box instead of on its border. */
+.establishment-form .form-section-title {
+  float: inline-start;
+  width: 100%;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--mvp-line);
+  color: var(--mvp-green);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.establishment-form .form-section-title + * { clear: both; }
+.establishment-form .text-input { background: #fff; }

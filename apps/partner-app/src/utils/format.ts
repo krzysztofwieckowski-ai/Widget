@@ -7,7 +7,7 @@ export function formatDuration(totalSeconds: number) {
 }
 
 // Gregorian calendar and Latin digits in both languages, so dates match the call timer.
-const LOCALES: Record<Language, string> = {
+export const LOCALES: Record<Language, string> = {
   en: 'en-GB',
   ar: 'ar-SA-u-ca-gregory-nu-latn',
 };

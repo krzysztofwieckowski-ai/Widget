@@ -4,7 +4,7 @@ import type { MvpText } from '../../../i18n';
 import { translatorCalls } from '../../../mock/mowaamah';
 import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
 import Pagination from '../../../components/Pagination/Pagination';
-import DateField from '../../../components/DateField/DateField';
+import DateRangeField from '../../../components/DateRangeField/DateRangeField';
 import { formatDate } from '../../../utils/format';
 import { DownloadIcon } from '../../../components/icons';
 
@@ -70,40 +70,23 @@ export default function TranslatorsReportSection({ m, language, onAnnounce }: Tr
         <h2 className="panel-title">{m.translatorsReport}</h2>
         <p className="muted">{m.translatorsReportIntro}</p>
         <div className="report-filters">
-          <div className="form-field">
-            <label className="form-label" htmlFor="tr-start">
-              {m.startDate}
+          <div className="form-field form-field--range">
+            <label className="form-label" htmlFor="tr-range">
+              {m.dateRange}
             </label>
-            <DateField
+            <DateRangeField
               m={m}
-              id="tr-start"
-              value={start}
-              onChange={(value) => {
-                setStart(value);
+              language={language}
+              id="tr-range"
+              start={start}
+              end={end}
+              max={toDateInput(new Date())}
+              onChange={(nextStart, nextEnd) => {
+                setStart(nextStart);
+                setEnd(nextEnd);
                 setPage(1);
               }}
             />
-          </div>
-          <div className={`form-field${invalid ? ' form-field--error' : ''}`}>
-            <label className="form-label" htmlFor="tr-end">
-              {m.endDate}
-            </label>
-            <DateField
-              m={m}
-              id="tr-end"
-              value={end}
-              invalid={invalid}
-              describedBy={invalid ? 'tr-end-error' : undefined}
-              onChange={(value) => {
-                setEnd(value);
-                setPage(1);
-              }}
-            />
-            {invalid && (
-              <p id="tr-end-error" className="form-error-text">
-                {m.errEndBeforeStart}
-              </p>
-            )}
           </div>
           <button type="button" className="button button--primary" disabled={invalid || rows.length === 0} onClick={download}>
             <DownloadIcon />

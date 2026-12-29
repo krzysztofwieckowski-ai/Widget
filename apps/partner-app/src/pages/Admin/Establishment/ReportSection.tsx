@@ -4,7 +4,7 @@ import type { MvpText } from '../../../i18n';
 import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
 import CallsTable, { callDatePart, callTimePart } from '../../../components/CallsTable/CallsTable';
 import Pagination from '../../../components/Pagination/Pagination';
-import DateField from '../../../components/DateField/DateField';
+import DateRangeField from '../../../components/DateRangeField/DateRangeField';
 import { DownloadIcon } from '../../../components/icons';
 
 const PAGE_SIZE = 10;
@@ -66,40 +66,23 @@ export default function ReportSection({ m, language, company, calls, onAnnounce 
       <p className="muted">{m.reportIntro}</p>
 
       <div className="report-filters">
-        <div className="form-field">
-          <label className="form-label" htmlFor="report-start">
-            {m.startDate}
+        <div className="form-field form-field--range">
+          <label className="form-label" htmlFor="report-range">
+            {m.dateRange}
           </label>
-          <DateField
-              m={m}
-              id="report-start"
-              value={start}
-              onChange={(value) => {
-                setStart(value);
-                setPage(1);
-              }}
-            />
-        </div>
-        <div className={`form-field${invalid ? ' form-field--error' : ''}`}>
-          <label className="form-label" htmlFor="report-end">
-            {m.endDate}
-          </label>
-          <DateField
-              m={m}
-              id="report-end"
-              value={end}
-              invalid={invalid}
-              describedBy={invalid ? 'report-end-error' : undefined}
-              onChange={(value) => {
-                setEnd(value);
-                setPage(1);
-              }}
-            />
-          {invalid && (
-            <p id="report-end-error" className="form-error-text">
-              {m.errEndBeforeStart}
-            </p>
-          )}
+          <DateRangeField
+            m={m}
+            language={language}
+            id="report-range"
+            start={start}
+            end={end}
+            max={toDateInput(new Date())}
+            onChange={(nextStart, nextEnd) => {
+              setStart(nextStart);
+              setEnd(nextEnd);
+              setPage(1);
+            }}
+          />
         </div>
         <button type="button" className="button button--primary" disabled={invalid || rows.length === 0} onClick={download}>
           <DownloadIcon />

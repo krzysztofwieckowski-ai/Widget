@@ -271,7 +271,7 @@ export const mvpEn = {
   widgetReady: 'Ready',
   widgetNotReady: 'Not ready',
   widgetReadyInfo: 'The widget takes calls during working hours when at least one Partner is Available.',
-  widgetNotReadyInfo: 'Until everything above is done, the widget on the establishment’s website shows “This service is currently unavailable”.',
+  widgetNotReadyInfo: 'Until everything above is done, the widget on the establishment’s website will show “This service is currently unavailable”.',
   readinessDone: 'Done',
   readinessMissing: 'Missing',
   readinessHoursSet: 'Working hours are set',
@@ -280,7 +280,7 @@ export const mvpEn = {
   readinessPartnerMissing: 'No active Partner',
   readinessPartnerHint: 'A Partner becomes active after setting a password from the invitation.',
   readinessDeactivated: 'The establishment is deactivated',
-  goSetHours: 'Set working hours',
+  goSetHours: 'Go to Working hours',
   goToPartners: 'Go to Partners',
 
   // Translators report (MWA-652, MWA-713)

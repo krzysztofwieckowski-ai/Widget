@@ -267,7 +267,7 @@ export const mvpAr: MvpText = {
   widgetReady: 'جاهزة',
   widgetNotReady: 'غير جاهزة',
   widgetReadyInfo: 'تستقبل الأداة المكالمات خلال ساعات العمل عندما يكون شريك واحد على الأقل متاحًا.',
-  widgetNotReadyInfo: 'إلى أن تكتمل البنود أعلاه، تعرض الأداة على موقع المنشأة «هذه الخدمة غير متاحة حاليًا».',
+  widgetNotReadyInfo: 'إلى أن تكتمل البنود أعلاه، ستعرض الأداة على موقع المنشأة «هذه الخدمة غير متاحة حاليًا».',
   readinessDone: 'مكتمل',
   readinessMissing: 'غير مكتمل',
   readinessHoursSet: 'تم تحديد ساعات العمل',
@@ -276,7 +276,7 @@ export const mvpAr: MvpText = {
   readinessPartnerMissing: 'لا يوجد شريك نشط',
   readinessPartnerHint: 'يصبح الشريك نشطًا بعد تعيين كلمة المرور من الدعوة.',
   readinessDeactivated: 'المنشأة معطّلة',
-  goSetHours: 'حدد ساعات العمل',
+  goSetHours: 'انتقل إلى ساعات العمل',
   goToPartners: 'انتقل إلى الشركاء',
 
   // Translators report

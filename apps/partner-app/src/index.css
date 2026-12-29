@@ -2610,3 +2610,141 @@ body {
   font-size: 1.05rem;
   font-weight: 700;
 }
+
+/* =========================================================
+   29.12.2026 — side navigation, date field, establishment form parts, working hours actions
+   ========================================================= */
+
+/* ---------- Side navigation (start side: left in EN, right in AR) ---------- */
+.app:has(> .sidebar) {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  align-items: start;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 20px 0 20px 20px;
+  padding-inline: 20px 0;
+}
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  height: 100%;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: var(--mvp-surface);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.05);
+}
+.sidebar-brand { display: flex; align-items: center; gap: 14px; padding-inline: 8px; }
+.sidebar-title { font-size: 1.05rem; font-weight: 700; color: var(--mvp-text); line-height: 1.25; }
+.sidebar-nav { flex: 1; }
+.sidebar-nav ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sidebar-spacer { flex: 1; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mvp-text-muted);
+  font-weight: 500;
+  text-align: start;
+}
+.sidebar-link:hover { background: var(--mvp-row); color: var(--mvp-text); }
+.sidebar-link[aria-current='page'] {
+  background: #e7f0eb;
+  color: var(--mvp-green);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--mvp-green);
+}
+[dir='rtl'] .sidebar-link[aria-current='page'] { box-shadow: inset -4px 0 0 var(--mvp-green); }
+.sidebar-link .nav-badge { margin-inline-start: auto; }
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mvp-line);
+}
+.sidebar-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mvp-text);
+  text-align: start;
+}
+.sidebar-action .icon { width: 20px; height: 20px; }
+.sidebar-action:hover { background: var(--mvp-row); }
+.sidebar .header-in-call { flex: 1; align-items: flex-start; padding-inline: 8px; }
+.app:has(> .sidebar) .page-banner { padding-inline: 28px; }
+
+@media (max-width: 900px) {
+  .app:has(> .sidebar) { display: flex; flex-direction: column; align-items: stretch; }
+  .sidebar { position: sticky; height: auto; padding: 12px 12px 0; z-index: 10; }
+  .sidebar-inner { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; }
+  .sidebar-nav ul { flex-direction: row; flex-wrap: wrap; }
+  .sidebar-actions { flex-direction: row; padding-top: 0; border-top: 0; margin-inline-start: auto; }
+  .sidebar-link[aria-current='page'], [dir='rtl'] .sidebar-link[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--mvp-green); }
+}
+
+/* ---------- Date field: DD.MM.YYYY with a calendar button ---------- */
+.date-field { position: relative; display: flex; align-items: center; }
+.date-field-input { padding-inline-end: 48px; }
+[dir='rtl'] .date-field-input { text-align: right; }
+.date-field-button {
+  position: absolute;
+  inset-inline-end: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mvp-text);
+}
+.date-field-button:hover { background: var(--mvp-row); }
+.date-field-button .icon { width: 20px; height: 20px; }
+.date-field-picker {
+  position: absolute;
+  inset-inline-end: 6px;
+  bottom: 0;
+  width: 36px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+.date-field--error .text-input { border-color: #b42318; }
+
+/* ---------- Establishment form and details: Establishment (General + Address) and Responsible person ---------- */
+.form-subsection-title {
+  clear: both;
+  margin: 4px 0 12px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--mvp-text);
+}
+.form-grid + .form-subsection-title { margin-top: 24px; }
+.details-groups { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.details-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 32px; }
+.details-part-title { margin: 0 0 10px; font-size: 0.98rem; font-weight: 700; color: var(--mvp-text); }
+@media (max-width: 900px) { .details-groups { grid-template-columns: 1fr; } }
+
+/* ---------- Working hours: Save at the end of the panel, as in the other forms ---------- */
+.hours-form { max-width: none; }
+.hours-form > .radio-group, .hours-form > .day-picker, .hours-form > .time-range { max-width: 720px; }
+.data-table td > span[dir='ltr'] { white-space: nowrap; }

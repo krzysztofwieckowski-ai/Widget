@@ -123,6 +123,11 @@ export const mvpAr: MvpText = {
   searchEstablishments: 'ابحث بالاسم أو رقم مكتب العمل أو الرقم التسلسلي أو البريد الإلكتروني',
   noEstablishments: 'لا توجد منشآت بعد.',
   name: 'الاسم',
+  establishmentName: 'اسم المنشأة',
+  sectionGeneral: 'بيانات عامة',
+  chooseDate: 'اختر تاريخًا',
+  dateFormatHint: 'يوم.شهر.سنة',
+  errDateFormat: 'أدخل التاريخ بالصيغة DD.MM.YYYY.',
   laborOfficeSequence: 'رقم مكتب العمل – الرقم التسلسلي',
   contactEmail: 'بريد التواصل',
   contactPhone: 'رقم التواصل',
@@ -250,7 +255,7 @@ export const mvpAr: MvpText = {
 
   // Translators report
   translatorsReport: 'تقرير المترجمين',
-  translatorsReportIntro: 'مكالمات لغة الإشارة والإرشاد البصري في تطبيق مواءمة، كما في تقرير MWA-515. يتم تنزيل التقرير فقط.',
+  translatorsReportIntro: 'اعرض مكالمات الفترة المحددة ونزّلها كملف CSV.',
   volunteerNationalId: 'رقم الهوية',
   volunteerName: 'الاسم الكامل',
   volunteerPhone: 'رقم الجوال',

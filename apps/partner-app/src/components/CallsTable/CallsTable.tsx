@@ -10,20 +10,33 @@ type CallsTableProps = {
   caption: string;
   /** False on the Partner dashboard: the Partner sees only their own calls, so the column would repeat their name. */
   showPartner?: boolean;
+  /** True in the establishment report: "Call date" and "Call time" columns, as in the translators report. */
+  splitDateTime?: boolean;
 };
+
+/** KSA date (YYYY-MM-DD) and time (HH:mm) of a call, as in the translators report and the CSV. */
+export const callDatePart = (iso: string) => iso.slice(0, 10);
+export const callTimePart = (iso: string) => iso.slice(11, 16);
 
 /**
  * Calls of one establishment: date and time (KSA), call ID, Partner, duration, status (MWA-723, MWA-724).
  * A Missed call has an empty Partner column; the Partner name is the one from the time of the call.
  */
-export default function CallsTable({ m, language, calls, caption, showPartner = true }: CallsTableProps) {
+export default function CallsTable({ m, language, calls, caption, showPartner = true, splitDateTime = false }: CallsTableProps) {
   return (
     <div className="table-wrap">
       <table className="data-table">
         <caption className="visually-hidden">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col">{m.dateTime}</th>
+            {splitDateTime ? (
+              <>
+                <th scope="col">{m.callDate}</th>
+                <th scope="col">{m.callTime}</th>
+              </>
+            ) : (
+              <th scope="col">{m.dateTime}</th>
+            )}
             <th scope="col">{m.callId}</th>
             {showPartner && <th scope="col">{m.partner}</th>}
             <th scope="col">{m.duration}</th>
@@ -35,7 +48,18 @@ export default function CallsTable({ m, language, calls, caption, showPartner = 
             const partnerName = language === 'ar' && call.partnerNameAr ? call.partnerNameAr : call.partnerName;
             return (
               <tr key={call.callId}>
-                <td>{formatDateTime(call.endedAt, language)}</td>
+                {splitDateTime ? (
+                  <>
+                    <td>
+                      <span dir="ltr">{callDatePart(call.endedAt)}</span>
+                    </td>
+                    <td>
+                      <span dir="ltr">{callTimePart(call.endedAt)}</span>
+                    </td>
+                  </>
+                ) : (
+                  <td>{formatDateTime(call.endedAt, language)}</td>
+                )}
                 <td>
                   <span dir="ltr">{call.callId}</span>
                 </td>

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { CallRecord, Company, Language } from '../../../types';
 import type { MvpText } from '../../../i18n';
-import { formatDateTime } from '../../../utils/format';
 import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
-import CallsTable from '../../../components/CallsTable/CallsTable';
+import CallsTable, { callDatePart, callTimePart } from '../../../components/CallsTable/CallsTable';
 import Pagination from '../../../components/Pagination/Pagination';
+import DateField from '../../../components/DateField/DateField';
 import { DownloadIcon } from '../../../components/icons';
 
 const PAGE_SIZE = 10;
@@ -47,9 +47,10 @@ export default function ReportSection({ m, language, company, calls, onAnnounce 
   function download() {
     downloadCsv(
       `calls-${company.laborOfficeId}-${company.sequenceNumber}_${start}_${end}.csv`,
-      [m.dateTime, m.callId, m.partner, m.duration, m.status],
+      [m.callDate, m.callTime, m.callId, m.partner, m.duration, m.status],
       rows.map((call) => [
-        formatDateTime(call.endedAt, language),
+        callDatePart(call.endedAt),
+        callTimePart(call.endedAt),
         call.callId,
         (language === 'ar' && call.partnerNameAr ? call.partnerNameAr : call.partnerName) ?? '',
         call.durationSeconds,
@@ -69,35 +70,31 @@ export default function ReportSection({ m, language, company, calls, onAnnounce 
           <label className="form-label" htmlFor="report-start">
             {m.startDate}
           </label>
-          <input
-            id="report-start"
-            className="text-input"
-            type="date"
-            dir="ltr"
-            value={start}
-            onChange={(event) => {
-              setStart(event.target.value);
-              setPage(1);
-            }}
-          />
+          <DateField
+              m={m}
+              id="report-start"
+              value={start}
+              onChange={(value) => {
+                setStart(value);
+                setPage(1);
+              }}
+            />
         </div>
         <div className={`form-field${invalid ? ' form-field--error' : ''}`}>
           <label className="form-label" htmlFor="report-end">
             {m.endDate}
           </label>
-          <input
-            id="report-end"
-            className="text-input"
-            type="date"
-            dir="ltr"
-            value={end}
-            aria-invalid={invalid}
-            aria-describedby={invalid ? 'report-end-error' : undefined}
-            onChange={(event) => {
-              setEnd(event.target.value);
-              setPage(1);
-            }}
-          />
+          <DateField
+              m={m}
+              id="report-end"
+              value={end}
+              invalid={invalid}
+              describedBy={invalid ? 'report-end-error' : undefined}
+              onChange={(value) => {
+                setEnd(value);
+                setPage(1);
+              }}
+            />
           {invalid && (
             <p id="report-end-error" className="form-error-text">
               {m.errEndBeforeStart}
@@ -119,7 +116,7 @@ export default function ReportSection({ m, language, company, calls, onAnnounce 
         !invalid && (
           <>
             <p className="muted small">{m.total(rows.length)}</p>
-            <CallsTable m={m} language={language} calls={pageItems} caption={m.reports} />
+            <CallsTable m={m} language={language} calls={pageItems} caption={m.reports} splitDateTime />
             <Pagination m={m} page={current} pageCount={pageCount} onChange={setPage} />
           </>
         )

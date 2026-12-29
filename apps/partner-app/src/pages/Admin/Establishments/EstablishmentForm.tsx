@@ -211,18 +211,20 @@ export default function EstablishmentForm({ m, companies, company, onSubmit, onC
     <form className="establishment-form" onSubmit={handleSubmit} noValidate>
       <fieldset className="form-section">
         <legend className="form-section-title">{m.sectionEstablishment}</legend>
-        <div className="form-grid">
-          {field('name', m.name, { wide: true })}
+        <h3 className="form-subsection-title" id={`${idPrefix}-general`}>
+          {m.sectionGeneral}
+        </h3>
+        <div className="form-grid" role="group" aria-labelledby={`${idPrefix}-general`}>
+          {field('name', m.establishmentName, { wide: true })}
           {field('laborOfficeId', m.laborOfficeId, { ltr: true })}
           {field('sequenceNumber', m.sequenceNumber, { ltr: true })}
           {field('website', m.website, { ltr: true, type: 'url' })}
           {field('unn', m.unn, { optional: true, ltr: true })}
         </div>
-      </fieldset>
-
-      <fieldset className="form-section">
-        <legend className="form-section-title">{m.sectionAddress}</legend>
-        <div className="form-grid">
+        <h3 className="form-subsection-title" id={`${idPrefix}-address`}>
+          {m.sectionAddress}
+        </h3>
+        <div className="form-grid" role="group" aria-labelledby={`${idPrefix}-address`}>
           {field('region', m.region)}
           {field('city', m.city)}
           {field('district', m.district)}

@@ -127,6 +127,11 @@ export const mvpEn = {
   searchEstablishments: 'Search by name, Labor office ID, sequence number or e-mail',
   noEstablishments: 'There are no establishments yet.',
   name: 'Name',
+  establishmentName: 'Establishment name',
+  sectionGeneral: 'General',
+  chooseDate: 'Choose a date',
+  dateFormatHint: 'DD.MM.YYYY',
+  errDateFormat: 'Enter the date as DD.MM.YYYY.',
   laborOfficeSequence: 'Labor office ID – sequence no.',
   contactEmail: 'Contact e-mail',
   contactPhone: 'Contact phone',
@@ -254,7 +259,7 @@ export const mvpEn = {
 
   // Translators report (MWA-652, MWA-713)
   translatorsReport: 'Translators report',
-  translatorsReportIntro: 'Sign language and Visual guide calls in the Mowaamah app, as in the MWA-515 report. The report is only downloaded.',
+  translatorsReportIntro: 'Preview the calls for the selected period and download them as a CSV file.',
   volunteerNationalId: 'National ID',
   volunteerName: 'Full name',
   volunteerPhone: 'Phone number',

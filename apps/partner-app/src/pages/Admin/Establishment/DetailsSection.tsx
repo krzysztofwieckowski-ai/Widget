@@ -34,20 +34,24 @@ export default function DetailsSection({ m, company, companies, onSave }: Detail
   }
 
   const optional = (value?: string) => value || m.dash;
-  const groups: { title: string; rows: [string, string, boolean?][] }[] = [
+  type Rows = [string, string, boolean?][];
+  const groups: { title: string; parts: { subtitle?: string; rows: Rows }[] }[] = [
     {
       title: m.sectionEstablishment,
-      rows: [
-        [m.name, company.name],
+      parts: [
+        {
+          subtitle: m.sectionGeneral,
+          rows: [
+        [m.establishmentName, company.name],
         [m.laborOfficeId, company.laborOfficeId, true],
         [m.sequenceNumber, company.sequenceNumber, true],
         [m.website, company.website, true],
         [m.unn, optional(company.unn), true],
-      ],
-    },
-    {
-      title: m.sectionAddress,
-      rows: [
+          ],
+        },
+        {
+          subtitle: m.sectionAddress,
+          rows: [
         [m.region, company.address.region],
         [m.city, company.address.city],
         [m.district, company.address.district],
@@ -55,15 +59,21 @@ export default function DetailsSection({ m, company, companies, onSave }: Detail
         [m.buildingNumber, company.address.buildingNumber, true],
         [m.secondaryNumber, optional(company.address.secondaryNumber), true],
         [m.postalCode, company.address.postalCode, true],
+          ],
+        },
       ],
     },
     {
       title: m.sectionResponsible,
-      rows: [
+      parts: [
+        {
+          rows: [
         [m.firstName, company.responsible.firstName],
         [m.lastName, company.responsible.lastName],
         [m.phone, company.responsible.phone, true],
         [m.email, company.responsible.email, true],
+          ],
+        },
       ],
     },
   ];
@@ -79,16 +89,23 @@ export default function DetailsSection({ m, company, companies, onSave }: Detail
       </div>
       <div className="details-groups">
         {groups.map((group) => (
-          <div key={group.title} className="details-group">
+          <div key={group.title} className={`details-group${group.parts.length > 1 ? ' details-group--wide' : ''}`}>
             <h3 className="details-group-title">{group.title}</h3>
-            <dl className="details-dl">
-              {group.rows.map(([label, value, ltr]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{ltr ? <span dir="ltr">{value}</span> : value}</dd>
+            <div className="details-parts">
+              {group.parts.map((part, index) => (
+                <div key={part.subtitle ?? index} className="details-part">
+                  {part.subtitle && <h4 className="details-part-title">{part.subtitle}</h4>}
+                  <dl className="details-dl">
+                    {part.rows.map(([label, value, ltr]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{ltr ? <span dir="ltr">{value}</span> : value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               ))}
-            </dl>
+            </div>
           </div>
         ))}
       </div>

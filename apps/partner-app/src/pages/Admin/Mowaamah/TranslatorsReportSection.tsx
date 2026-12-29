@@ -4,6 +4,7 @@ import type { MvpText } from '../../../i18n';
 import { translatorCalls } from '../../../mock/mowaamah';
 import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
 import Pagination from '../../../components/Pagination/Pagination';
+import DateField from '../../../components/DateField/DateField';
 import { DownloadIcon } from '../../../components/icons';
 
 const PAGE_SIZE = 10;
@@ -72,14 +73,12 @@ export default function TranslatorsReportSection({ m, language, onAnnounce }: Tr
             <label className="form-label" htmlFor="tr-start">
               {m.startDate}
             </label>
-            <input
+            <DateField
+              m={m}
               id="tr-start"
-              className="text-input"
-              type="date"
-              dir="ltr"
               value={start}
-              onChange={(event) => {
-                setStart(event.target.value);
+              onChange={(value) => {
+                setStart(value);
                 setPage(1);
               }}
             />
@@ -88,16 +87,14 @@ export default function TranslatorsReportSection({ m, language, onAnnounce }: Tr
             <label className="form-label" htmlFor="tr-end">
               {m.endDate}
             </label>
-            <input
+            <DateField
+              m={m}
               id="tr-end"
-              className="text-input"
-              type="date"
-              dir="ltr"
               value={end}
-              aria-invalid={invalid}
-              aria-describedby={invalid ? 'tr-end-error' : undefined}
-              onChange={(event) => {
-                setEnd(event.target.value);
+              invalid={invalid}
+              describedBy={invalid ? 'tr-end-error' : undefined}
+              onChange={(value) => {
+                setEnd(value);
                 setPage(1);
               }}
             />

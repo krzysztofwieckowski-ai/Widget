@@ -396,8 +396,8 @@ export default function App() {
             language={language}
             onLanguageChange={setLanguage}
             title={m.partnerPortal}
-            items={[]}
-            currentKey={null}
+            items={[{ key: 'dashboard', label: m.dashboard }]}
+            currentKey={page === 'dashboard' ? 'dashboard' : null}
             onNavigate={navigate}
             onLogout={() => handleLogout()}
             inCall={

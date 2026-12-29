@@ -25,8 +25,9 @@ type NavbarProps<K extends string> = {
 };
 
 /**
- * White navbar (screens of 22.12): logo and title at the start, the other language and Logout at the end.
- * The layout mirrors in Arabic because the whole document is dir="rtl".
+ * Side navigation (decision 29.12, as in the other Takamol products): logo and title at the top, the menu
+ * below, the other language and Logout at the bottom. It sits on the left in English and on the right in
+ * Arabic (dir="rtl"); on narrow screens it turns into a bar at the top.
  */
 export default function Navbar<K extends string>({
   m,
@@ -42,21 +43,21 @@ export default function Navbar<K extends string>({
   const otherLanguage: Language = language === 'en' ? 'ar' : 'en';
 
   return (
-    <header className="navbar-wrap">
-      <div className="navbar">
-        <div className="navbar-brand">
+    <header className="sidebar">
+      <div className="sidebar-inner">
+        <div className="sidebar-brand">
           <AppLogo />
-          <span className="navbar-title">{title}</span>
+          <span className="sidebar-title">{title}</span>
         </div>
 
         {inCall ?? (items.length > 0 ? (
-          <nav className="navbar-nav" aria-label={title}>
+          <nav className="sidebar-nav" aria-label={title}>
             <ul>
               {items.map((item) => (
                 <li key={item.key}>
                   <button
                     type="button"
-                    className="navbar-link"
+                    className="sidebar-link"
                     aria-current={currentKey === item.key ? 'page' : undefined}
                     onClick={() => onNavigate(item.key)}
                   >
@@ -73,13 +74,13 @@ export default function Navbar<K extends string>({
             </ul>
           </nav>
         ) : (
-          <span className="navbar-spacer" />
+          <span className="sidebar-spacer" />
         ))}
 
-        <div className="navbar-actions">
+        <div className="sidebar-actions">
           <button
             type="button"
-            className="navbar-action"
+            className="sidebar-action"
             lang={otherLanguage}
             aria-label={m.otherLanguageName}
             onClick={() => onLanguageChange(otherLanguage)}
@@ -88,7 +89,7 @@ export default function Navbar<K extends string>({
             <span>{m.otherLanguage}</span>
           </button>
           {!inCall && (
-            <button type="button" className="navbar-action" onClick={onLogout}>
+            <button type="button" className="sidebar-action" onClick={onLogout}>
               <LogoutIcon />
               <span>{m.logout}</span>
             </button>

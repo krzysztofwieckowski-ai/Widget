@@ -2663,7 +2663,7 @@ body {
 /* ---------- Working hours: Save at the end of the panel, as in the other forms ---------- */
 .hours-form { max-width: none; }
 .hours-form > .radio-group, .hours-form > .day-picker, .hours-form > .time-range { max-width: 720px; }
-.data-table td > span[dir='ltr'] { white-space: nowrap; }
+.data-table:not(.data-table--fit) td > span[dir='ltr'] { white-space: nowrap; }
 
 /* ---------- Back button: just "Back", larger and easier to see (29.12.2026) ---------- */
 .back-link {

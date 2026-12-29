@@ -141,7 +141,7 @@ export default function WorkingHoursSection({ m, language, company, onSave }: Wo
         <p className="form-hint">{m.ksaTime}</p>
 
         <div className="form-actions">
-          <button type="submit" className="button button--primary">
+          <button type="submit" className="button button--primary" disabled={!mode}>
             {m.save}
           </button>
         </div>

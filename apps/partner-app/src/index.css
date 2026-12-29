@@ -2766,3 +2766,8 @@ body {
 .back-link:hover { color: var(--mvp-text); text-decoration: none; background: var(--mvp-row); border-color: #cfcdd8; }
 .back-link:focus-visible { outline: 3px solid var(--mvp-green); outline-offset: 2px; }
 .back-link--login { align-self: center; }
+
+/* ---------- Less space between the side menu and the content (29.12.2026) ---------- */
+.app:has(> .sidebar) .page { max-width: 1640px; margin-inline: 0; padding-inline: 24px 28px; }
+.app:has(> .sidebar) .page-banner { padding-inline: 24px 28px; }
+.data-table--fit td { overflow-wrap: anywhere; }

@@ -67,7 +67,7 @@ export default function EstablishmentPage({
     <div className="page">
       <button type="button" className="back-link" onClick={onBack}>
         <ChevronBackIcon />
-        {m.backToList}
+        {m.back}
       </button>
 
       <div className="page-head">

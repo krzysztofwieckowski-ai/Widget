@@ -100,7 +100,7 @@ export default function AdminApp({
         <div className="page">
           <button type="button" className="back-link" onClick={() => navigate('companies')}>
             <ChevronBackIcon />
-            {m.backToList}
+            {m.back}
           </button>
           <h1 className="page-title" tabIndex={-1} data-page-heading>
             {m.newEstablishment}
@@ -129,7 +129,7 @@ export default function AdminApp({
             </h1>
             <button type="button" className="back-link" onClick={() => navigate('companies')}>
               <ChevronBackIcon />
-              {m.backToList}
+              {m.back}
             </button>
           </div>
         );

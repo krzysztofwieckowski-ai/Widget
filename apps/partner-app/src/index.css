@@ -2748,3 +2748,21 @@ body {
 .hours-form { max-width: none; }
 .hours-form > .radio-group, .hours-form > .day-picker, .hours-form > .time-range { max-width: 720px; }
 .data-table td > span[dir='ltr'] { white-space: nowrap; }
+
+/* ---------- Back button: just "Back", larger and easier to see (29.12.2026) ---------- */
+.back-link {
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px 8px 10px;
+  padding-inline: 10px 16px;
+  border: 1px solid var(--mvp-line);
+  border-radius: 999px;
+  background: var(--mvp-surface);
+  color: var(--mvp-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.back-link .icon { width: 22px; height: 22px; }
+.back-link:hover { color: var(--mvp-text); text-decoration: none; background: var(--mvp-row); border-color: #cfcdd8; }
+.back-link:focus-visible { outline: 3px solid var(--mvp-green); outline-offset: 2px; }
+.back-link--login { align-self: center; }

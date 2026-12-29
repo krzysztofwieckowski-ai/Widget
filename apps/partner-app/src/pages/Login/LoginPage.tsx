@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { Language } from '../../types';
 import type { MvpText } from '../../i18n';
 import type { LoginFailure } from '../../mock/partner';
-import { AppLogo, EyeIcon, EyeOffIcon, TranslateIcon } from '../../components/icons';
+import { AppLogo, ChevronBackIcon, EyeIcon, EyeOffIcon, TranslateIcon } from '../../components/icons';
 
 type LoginPageProps = {
   m: MvpText;
@@ -184,8 +184,9 @@ export default function LoginPage({ m, language, onLanguageChange, onLogin, syst
             <button type="submit" className="button button--primary button--full">
               {m.sendResetLink}
             </button>
-            <button type="button" className="text-button login-forgot" onClick={() => setView('login')}>
-              {m.backToLogin}
+            <button type="button" className="back-link back-link--login" onClick={() => setView('login')}>
+              <ChevronBackIcon />
+              {m.back}
             </button>
           </form>
         )}
@@ -203,8 +204,9 @@ export default function LoginPage({ m, language, onLanguageChange, onLogin, syst
             <button type="button" className="button button--ghost button--full" onClick={() => setResent(true)}>
               {m.resendEmail}
             </button>
-            <button type="button" className="text-button login-forgot" onClick={() => setView('login')}>
-              {m.backToLogin}
+            <button type="button" className="back-link back-link--login" onClick={() => setView('login')}>
+              <ChevronBackIcon />
+              {m.back}
             </button>
           </div>
         )}

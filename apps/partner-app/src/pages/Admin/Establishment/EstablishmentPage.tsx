@@ -58,7 +58,7 @@ export default function EstablishmentPage({
   onSetPartnerDeactivated,
   onAnnounce,
 }: EstablishmentPageProps) {
-  const [tab, setTab] = useState<TabId>('hours');
+  const [tab, setTab] = useState<TabId>('partners');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const name = displayName(company, language);
   const partnersCount = consultants.filter((c) => c.companyId === company.id).length;
@@ -100,11 +100,6 @@ export default function EstablishmentPage({
         onSelect={setTab}
         tabs={[
           {
-            id: 'hours',
-            label: m.tabWorkingHours,
-            content: <WorkingHoursSection m={m} language={language} company={company} onSave={onSaveWorkingHours} />,
-          },
-          {
             id: 'partners',
             label: m.tabPartners,
             count: partnersCount,
@@ -120,6 +115,11 @@ export default function EstablishmentPage({
                 onSetDeactivated={onSetPartnerDeactivated}
               />
             ),
+          },
+          {
+            id: 'hours',
+            label: m.tabWorkingHours,
+            content: <WorkingHoursSection m={m} language={language} company={company} onSave={onSaveWorkingHours} />,
           },
           {
             id: 'reports',

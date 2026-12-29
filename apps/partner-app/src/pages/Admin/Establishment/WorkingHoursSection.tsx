@@ -14,11 +14,11 @@ type WorkingHoursSectionProps = {
 /** Working hours: Full time, or selected days with one time range, KSA time (MWA-679, BE MWA-721). */
 export default function WorkingHoursSection({ m, language, company, onSave }: WorkingHoursSectionProps) {
   const current = company.workingHours;
-  const [mode, setMode] = useState<WorkingHours['mode']>(current.mode);
-  const [days, setDays] = useState<number[]>(current.mode === 'SCHEDULED' ? current.days : [0, 1, 2, 3, 4]);
-  const [from, setFrom] = useState(current.mode === 'SCHEDULED' ? current.from : '08:00');
-  const [to, setTo] = useState(current.mode === 'SCHEDULED' ? current.to : '16:00');
-  const [errors, setErrors] = useState<{ days?: string; time?: string }>({});
+  const [mode, setMode] = useState<WorkingHours['mode'] | null>(current ? current.mode : null);
+  const [days, setDays] = useState<number[]>(current?.mode === 'SCHEDULED' ? current.days : [0, 1, 2, 3, 4]);
+  const [from, setFrom] = useState(current?.mode === 'SCHEDULED' ? current.from : '08:00');
+  const [to, setTo] = useState(current?.mode === 'SCHEDULED' ? current.to : '16:00');
+  const [errors, setErrors] = useState<{ mode?: boolean; days?: boolean; time?: boolean }>({});
   const names = weekdayNames(language);
 
   function toggleDay(day: number) {
@@ -27,14 +27,18 @@ export default function WorkingHoursSection({ m, language, company, onSave }: Wo
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!mode) {
+      setErrors({ mode: true });
+      return;
+    }
     if (mode === 'FULL_TIME') {
       setErrors({});
       onSave({ mode: 'FULL_TIME' });
       return;
     }
-    const found: { days?: string; time?: string } = {};
-    if (days.length === 0) found.days = m.errDays;
-    if (!from || !to || from >= to) found.time = m.errTimeRange;
+    const found: { mode?: boolean; days?: boolean; time?: boolean } = {};
+    if (days.length === 0) found.days = true;
+    if (!from || !to || from >= to) found.time = true;
     setErrors(found);
     if (found.days || found.time) return;
     onSave({ mode: 'SCHEDULED', days, from, to });
@@ -43,19 +47,36 @@ export default function WorkingHoursSection({ m, language, company, onSave }: Wo
   return (
     <section className="panel">
       <h2 className="panel-title">{m.workingHours}</h2>
-      <p className="muted">{m.currentSetting(formatWorkingHours(current, language, m.fullTime))}</p>
+      {current ? (
+        <p className="muted">{m.currentSetting(formatWorkingHours(current, language, m.fullTime))}</p>
+      ) : (
+        <p className="inline-info" role="status">
+          {m.workingHoursNotSetInfo}
+        </p>
+      )}
 
       <form className="hours-form" onSubmit={handleSubmit} noValidate>
-        <fieldset className="radio-group">
+        <fieldset
+          className={`radio-group${errors.mode ? ' form-field--error' : ''}`}
+          aria-describedby={errors.mode ? 'mode-error' : undefined}
+        >
           <legend className="form-label">{m.workingHoursMode}</legend>
           <label className="radio">
-            <input type="radio" name="hours-mode" checked={mode === 'FULL_TIME'} onChange={() => setMode('FULL_TIME')} />
+            <input type="radio" name="hours-mode" checked={mode === 'FULL_TIME'} onChange={() => {
+              setMode('FULL_TIME');
+              setErrors({});
+            }} />
             {m.modeFullTime}
           </label>
           <label className="radio">
             <input type="radio" name="hours-mode" checked={mode === 'SCHEDULED'} onChange={() => setMode('SCHEDULED')} />
             {m.modeScheduled}
           </label>
+          {errors.mode && (
+            <p id="mode-error" className="form-error-text">
+              {m.errWorkingHoursMode}
+            </p>
+          )}
         </fieldset>
 
         {mode === 'SCHEDULED' && (
@@ -72,7 +93,7 @@ export default function WorkingHoursSection({ m, language, company, onSave }: Wo
               </div>
               {errors.days && (
                 <p id="days-error" className="form-error-text">
-                  {errors.days}
+                  {m.errDays}
                 </p>
               )}
             </fieldset>
@@ -111,7 +132,7 @@ export default function WorkingHoursSection({ m, language, company, onSave }: Wo
             </div>
             {errors.time && (
               <p id="time-error" className="form-error-text">
-                {errors.time}
+                {m.errTimeRange}
               </p>
             )}
           </>

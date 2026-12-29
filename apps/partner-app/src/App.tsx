@@ -14,7 +14,7 @@ import type {
 } from './types';
 import { getDirection, mvpTranslations, translations } from './i18n';
 import { createIncomingCall, getRoutingResult, initialCallHistory } from './mock/calls';
-import { createId, DEFAULT_WORKING_HOURS, generateCompanyKey, initialCompanies, initialConsultants } from './mock/companies';
+import { createId, generateCompanyKey, initialCompanies, initialConsultants } from './mock/companies';
 import { authenticate, type LoginFailure } from './mock/partner';
 import { displayName } from './utils/format';
 import { formatWorkingHours, isWithinWorkingHours } from './utils/panel';
@@ -178,7 +178,7 @@ export default function App() {
       key: generateCompanyKey(),
       createdAt: new Date().toISOString(),
       active: true,
-      workingHours: DEFAULT_WORKING_HOURS,
+      workingHours: null,
     };
     setCompanies((current) => [...current, company]);
     return company;
@@ -343,7 +343,7 @@ export default function App() {
             language={language}
             partner={currentPartner}
             companyName={companyName}
-            workingHours={company?.workingHours ?? DEFAULT_WORKING_HOURS}
+            workingHours={company?.workingHours ?? null}
             onStatusChange={changeStatus}
             incomingCall={incomingCall}
             onJoinCall={joinCall}
@@ -365,7 +365,7 @@ export default function App() {
   const partnerCompany = partner ? companies.find((c) => c.id === partner.companyId) : undefined;
   const outsideHours =
     partnerCompany && !isWithinWorkingHours(partnerCompany.workingHours)
-      ? formatWorkingHours(partnerCompany.workingHours, language, m.fullTime)
+      ? formatWorkingHours(partnerCompany.workingHours, language, m.fullTime, m.workingHoursNotSet)
       : null;
 
   return (

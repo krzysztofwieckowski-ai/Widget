@@ -63,7 +63,8 @@ export interface Company {
   createdAt: string;
   /** False = deactivated by the admin (MWA-715): its Partners cannot use the panel, the widget is unavailable. */
   active: boolean;
-  workingHours: WorkingHours;
+  /** null = not set yet: a new establishment has no working hours until the Admin chooses them (decision 29.12). */
+  workingHours: WorkingHours | null;
 }
 
 /** Data the admin enters in the establishment form (add and edit). */

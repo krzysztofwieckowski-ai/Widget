@@ -101,7 +101,7 @@ export const initialCompanies: Company[] = [
     key: 'twc_live_1a4c8e2b6d0f3957',
     createdAt: '2026-12-20T09:00:00',
     active: true,
-    workingHours: DEFAULT_WORKING_HOURS,
+    workingHours: null,
   },
   // Same responsible person e-mail as Al Rawdah Bank: a second branch of the bank (the e-mail is not unique, MWA-718).
   {

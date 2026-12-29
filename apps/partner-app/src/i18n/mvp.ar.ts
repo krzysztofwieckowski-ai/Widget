@@ -191,6 +191,9 @@ export const mvpAr: MvpText = {
 
   // Working hours
   workingHoursMode: 'النمط',
+  workingHoursNotSet: 'غير محددة',
+  workingHoursNotSetInfo: 'يرجى اختيار ساعات العمل. لا يوجد إعداد افتراضي: حتى تحفظها، لا تستقبل الأداة مكالمات لهذه المنشأة.',
+  errWorkingHoursMode: 'اختر طوال الوقت أو حسب الجدول.',
   modeFullTime: 'طوال الوقت – مفتوح دائمًا',
   modeScheduled: 'مجدول – أيام محددة وفترة زمنية واحدة',
   days: 'الأيام',

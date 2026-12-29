@@ -195,6 +195,9 @@ export const mvpEn = {
 
   // Working hours (MWA-679)
   workingHoursMode: 'Mode',
+  workingHoursNotSet: 'Not set',
+  workingHoursNotSetInfo: 'Please select the working hours. Nothing is set by default: until you save them, the widget does not take calls for this establishment.',
+  errWorkingHoursMode: 'Select Full time or Scheduled.',
   modeFullTime: 'Full time – always open',
   modeScheduled: 'Scheduled – selected days, one time range',
   days: 'Days',

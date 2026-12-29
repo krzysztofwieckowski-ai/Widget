@@ -13,7 +13,8 @@ export function partnerAccountStatus(partner: Consultant, now = Date.now()): Par
 }
 
 /** "Full time" or "Sun–Thu, 08:00–16:00". */
-export function formatWorkingHours(hours: WorkingHours, language: Language, fullTimeLabel: string) {
+export function formatWorkingHours(hours: WorkingHours | null, language: Language, fullTimeLabel: string, notSetLabel = '–') {
+  if (!hours) return notSetLabel;
   if (hours.mode === 'FULL_TIME') return fullTimeLabel;
   // The time range is isolated as left-to-right text, so "08:00–16:00" is not reversed in Arabic.
   const separator = language === 'ar' ? '، ' : ', ';
@@ -21,7 +22,8 @@ export function formatWorkingHours(hours: WorkingHours, language: Language, full
 }
 
 /** Is the given moment inside the working hours (demo: local time = KSA time)? */
-export function isWithinWorkingHours(hours: WorkingHours, at = new Date()) {
+export function isWithinWorkingHours(hours: WorkingHours | null, at = new Date()) {
+  if (!hours) return false;
   if (hours.mode === 'FULL_TIME') return true;
   if (!hours.days.includes(at.getDay())) return false;
   const minutes = at.getHours() * 60 + at.getMinutes();

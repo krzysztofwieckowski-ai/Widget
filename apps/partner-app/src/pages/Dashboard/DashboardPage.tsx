@@ -15,7 +15,7 @@ type DashboardPageProps = {
   language: Language;
   partner: Partner;
   companyName: string;
-  workingHours: WorkingHours;
+  workingHours: WorkingHours | null;
   onStatusChange: (status: PartnerStatus) => void;
   incomingCall: IncomingCallData | null;
   onJoinCall: () => void;
@@ -177,7 +177,7 @@ export default function DashboardPage({
               <div>
                 <ClockIcon />
                 <dt>{m.workingHours}</dt>
-                <dd>{formatWorkingHours(workingHours, language, m.fullTime)}</dd>
+                <dd>{formatWorkingHours(workingHours, language, m.fullTime, m.workingHoursNotSet)}</dd>
               </div>
             </dl>
             <p className="muted small">{m.profileReadOnly}</p>

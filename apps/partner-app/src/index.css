@@ -2757,3 +2757,17 @@ body {
 @media (max-width: 720px) {
   .date-range-months > .date-range-month + .date-range-month { display: none; }
 }
+
+/* ---------- Report loader (after a date range change) ---------- */
+.report-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  margin-top: 16px;
+  border: 1px dashed var(--mvp-line);
+  border-radius: 12px;
+  color: var(--mvp-text-muted);
+}
+.report-loader .spinner { border-color: rgba(31, 77, 56, 0.18); border-top-color: var(--mvp-green); }

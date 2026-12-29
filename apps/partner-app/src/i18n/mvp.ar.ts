@@ -247,6 +247,7 @@ export const mvpAr: MvpText = {
   endDate: 'تاريخ النهاية',
   errEndBeforeStart: 'لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.',
   downloadCsv: 'تنزيل CSV',
+  loadingCalls: 'جارٍ تحميل المكالمات…',
   csvDownloaded: 'تم تنزيل ملف CSV.',
   showReport: 'عرض التقرير',
 

@@ -251,6 +251,7 @@ export const mvpEn = {
   endDate: 'End date',
   errEndBeforeStart: 'The end date cannot be earlier than the start date.',
   downloadCsv: 'Download CSV',
+  loadingCalls: 'Loading calls…',
   csvDownloaded: 'The CSV file was downloaded.',
   showReport: 'Show report',
 

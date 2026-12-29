@@ -5,6 +5,7 @@ import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
 import CallsTable, { callDatePart, callTimePart } from '../../../components/CallsTable/CallsTable';
 import Pagination from '../../../components/Pagination/Pagination';
 import DateRangeField from '../../../components/DateRangeField/DateRangeField';
+import ReportLoader, { useReportLoading } from '../../../components/ReportLoader/ReportLoader';
 import { DownloadIcon } from '../../../components/icons';
 
 const PAGE_SIZE = 10;
@@ -28,6 +29,7 @@ export default function ReportSection({ m, language, company, calls, onAnnounce 
   const [start, setStart] = useState(toDateInput(monthAgo));
   const [end, setEnd] = useState(toDateInput(today));
   const [page, setPage] = useState(1);
+  const { loading, startLoading } = useReportLoading();
   const invalid = Boolean(start && end && end < start);
 
   // KSA dates, both included; newest first; only this establishment.
@@ -80,18 +82,21 @@ export default function ReportSection({ m, language, company, calls, onAnnounce 
             onChange={(nextStart, nextEnd) => {
               setStart(nextStart);
               setEnd(nextEnd);
+      startLoading();
               setPage(1);
             }}
           />
         </div>
-        <button type="button" className="button button--primary" disabled={invalid || rows.length === 0} onClick={download}>
+        <button type="button" className="button button--primary" disabled={loading || invalid || rows.length === 0} onClick={download}>
           <DownloadIcon />
           {m.downloadCsv}
         </button>
       </div>
       <p className="form-hint">{m.ksaTime}</p>
 
-      {!invalid && rows.length === 0 ? (
+      {loading ? (
+          <ReportLoader m={m} />
+        ) : !invalid && rows.length === 0 ? (
         <div className="empty-panel">
           <p>{m.noCallsInPeriod}</p>
         </div>

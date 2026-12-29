@@ -5,6 +5,7 @@ import { translatorCalls } from '../../../mock/mowaamah';
 import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
 import Pagination from '../../../components/Pagination/Pagination';
 import DateRangeField from '../../../components/DateRangeField/DateRangeField';
+import ReportLoader, { useReportLoading } from '../../../components/ReportLoader/ReportLoader';
 import { formatDate } from '../../../utils/format';
 import { DownloadIcon } from '../../../components/icons';
 
@@ -20,6 +21,7 @@ export default function TranslatorsReportSection({ m, language, onAnnounce }: Tr
   const [start, setStart] = useState(toDateInput(monthAgo));
   const [end, setEnd] = useState(toDateInput(today));
   const [page, setPage] = useState(1);
+  const { loading, startLoading } = useReportLoading();
   const invalid = Boolean(start && end && end < start);
 
   const rows = useMemo(() => {
@@ -84,18 +86,21 @@ export default function TranslatorsReportSection({ m, language, onAnnounce }: Tr
               onChange={(nextStart, nextEnd) => {
                 setStart(nextStart);
                 setEnd(nextEnd);
+      startLoading();
                 setPage(1);
               }}
             />
           </div>
-          <button type="button" className="button button--primary" disabled={invalid || rows.length === 0} onClick={download}>
+          <button type="button" className="button button--primary" disabled={loading || invalid || rows.length === 0} onClick={download}>
             <DownloadIcon />
             {m.downloadCsv}
           </button>
         </div>
         <p className="form-hint">{m.ksaTime}</p>
 
-        {!invalid && rows.length === 0 ? (
+        {loading ? (
+          <ReportLoader m={m} />
+        ) : !invalid && rows.length === 0 ? (
           <div className="empty-panel">
             <p>{m.noCallsInPeriod}</p>
           </div>

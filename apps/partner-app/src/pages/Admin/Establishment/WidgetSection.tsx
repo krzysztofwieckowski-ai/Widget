@@ -1,18 +1,27 @@
-import type { Company } from '../../../types';
+import type { Company, Consultant } from '../../../types';
 import type { MvpText } from '../../../i18n';
 import { buildEmbedScript } from '../../../utils/embedScript';
 import CopyButton from '../../../components/CopyButton/CopyButton';
+import WidgetReadiness from './WidgetReadiness';
 
-type WidgetSectionProps = { m: MvpText; company: Company; onAnnounce: (message: string) => void };
+type WidgetSectionProps = {
+  m: MvpText;
+  company: Company;
+  consultants: Consultant[];
+  onGoTo: (tab: 'hours' | 'partners') => void;
+  onAnnounce: (message: string) => void;
+};
 
 /** Widget installation: widget key, embed script, copy buttons (new FE ticket #2, BE MWA-720). */
-export default function WidgetSection({ m, company, onAnnounce }: WidgetSectionProps) {
+export default function WidgetSection({ m, company, consultants, onGoTo, onAnnounce }: WidgetSectionProps) {
   const script = buildEmbedScript(company);
 
   return (
     <section className="panel">
       <h2 className="panel-title">{m.widgetInstallation}</h2>
       <p className="muted">{m.widgetSendOutside}</p>
+
+      <WidgetReadiness m={m} company={company} consultants={consultants} onGoTo={onGoTo} />
 
       <div className="code-block-group">
         <div className="code-block-head">

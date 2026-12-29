@@ -129,7 +129,7 @@ export default function EstablishmentPage({
           {
             id: 'widget',
             label: m.tabWidget,
-            content: <WidgetSection m={m} company={company} onAnnounce={onAnnounce} />,
+            content: <WidgetSection m={m} company={company} consultants={consultants} onGoTo={setTab} onAnnounce={onAnnounce} />,
           },
           {
             id: 'details',

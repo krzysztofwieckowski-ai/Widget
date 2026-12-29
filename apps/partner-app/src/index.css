@@ -2771,3 +2771,26 @@ body {
   color: var(--mvp-text-muted);
 }
 .report-loader .spinner { border-color: rgba(31, 77, 56, 0.18); border-top-color: var(--mvp-green); }
+
+/* ---------- Widget readiness (Widget installation tab) ---------- */
+.readiness {
+  margin: 4px 0 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--mvp-line);
+  border-inline-start: 4px solid #c77700;
+  border-radius: 12px;
+  background: #fffaf1;
+}
+.readiness--ready { border-inline-start-color: var(--mvp-green); background: #f4f9f6; }
+.readiness-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.readiness-head .details-group-title { margin: 0; }
+.readiness-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.readiness-item { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.readiness-icon { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; }
+.readiness-icon .icon { width: 22px; height: 22px; }
+.readiness-item.is-ok .readiness-icon { color: #1e6b3a; }
+.readiness-item.is-missing .readiness-icon { background: #fde9e7; color: #8f1d14; }
+.readiness-item.is-missing .readiness-icon .icon { width: 14px; height: 14px; stroke-width: 2.6; }
+.readiness-text { flex: 1; display: flex; flex-direction: column; font-weight: 500; }
+.readiness-hint { font-weight: 400; font-size: 0.85rem; color: var(--mvp-text-muted); }
+.readiness-info { margin: 12px 0 0; font-size: 0.9rem; color: var(--mvp-text-muted); }

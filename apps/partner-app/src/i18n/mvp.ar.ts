@@ -262,6 +262,22 @@ export const mvpAr: MvpText = {
   copyFailed: 'تعذر النسخ. حدد النص وانسخه يدويًا.',
   widgetInstructionsTbc: 'تعليمات التثبيت: المحتوى قيد التأكيد مع فريق التطوير (MWA-720).',
   widgetSendOutside: 'أرسل كود التضمين إلى المنشأة خارج النظام.',
+  // Widget readiness (decision 29.12)
+  widgetReadiness: 'حالة الأداة',
+  widgetReady: 'جاهزة',
+  widgetNotReady: 'غير جاهزة',
+  widgetReadyInfo: 'تستقبل الأداة المكالمات خلال ساعات العمل عندما يكون شريك واحد على الأقل متاحًا.',
+  widgetNotReadyInfo: 'إلى أن تكتمل البنود أعلاه، تعرض الأداة على موقع المنشأة «هذه الخدمة غير متاحة حاليًا».',
+  readinessDone: 'مكتمل',
+  readinessMissing: 'غير مكتمل',
+  readinessHoursSet: 'تم تحديد ساعات العمل',
+  readinessHoursMissing: 'لم يتم تحديد ساعات العمل',
+  readinessPartnerOk: (count) => `شركاء نشطون: ${count}`,
+  readinessPartnerMissing: 'لا يوجد شريك نشط',
+  readinessPartnerHint: 'يصبح الشريك نشطًا بعد تعيين كلمة المرور من الدعوة.',
+  readinessDeactivated: 'المنشأة معطّلة',
+  goSetHours: 'حدد ساعات العمل',
+  goToPartners: 'انتقل إلى الشركاء',
 
   // Translators report
   translatorsReport: 'تقرير المترجمين',

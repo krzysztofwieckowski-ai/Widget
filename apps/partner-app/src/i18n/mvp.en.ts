@@ -266,6 +266,22 @@ export const mvpEn = {
   copyFailed: 'Could not copy. Select the text and copy it manually.',
   widgetInstructionsTbc: 'Setup instructions: content TBC with the dev team (MWA-720).',
   widgetSendOutside: 'Send the embed script to the establishment outside the system.',
+  // Widget readiness (decision 29.12)
+  widgetReadiness: 'Widget status',
+  widgetReady: 'Ready',
+  widgetNotReady: 'Not ready',
+  widgetReadyInfo: 'The widget takes calls during working hours when at least one Partner is Available.',
+  widgetNotReadyInfo: 'Until everything above is done, the widget on the establishment’s website shows “This service is currently unavailable”.',
+  readinessDone: 'Done',
+  readinessMissing: 'Missing',
+  readinessHoursSet: 'Working hours are set',
+  readinessHoursMissing: 'Working hours are not set',
+  readinessPartnerOk: (count: number) => (count === 1 ? '1 active Partner' : `${count} active Partners`),
+  readinessPartnerMissing: 'No active Partner',
+  readinessPartnerHint: 'A Partner becomes active after setting a password from the invitation.',
+  readinessDeactivated: 'The establishment is deactivated',
+  goSetHours: 'Set working hours',
+  goToPartners: 'Go to Partners',
 
   // Translators report (MWA-652, MWA-713)
   translatorsReport: 'Translators report',

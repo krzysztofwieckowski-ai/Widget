@@ -1,6 +1,6 @@
 import type { CallRecord, Language } from '../../types';
 import type { MvpText } from '../../i18n';
-import { formatDateTime, formatShortDuration } from '../../utils/format';
+import { formatDate, formatDateTime, formatShortDuration, formatTime } from '../../utils/format';
 import OutcomeBadge from '../OutcomeBadge/OutcomeBadge';
 
 type CallsTableProps = {
@@ -15,8 +15,8 @@ type CallsTableProps = {
 };
 
 /** KSA date (YYYY-MM-DD) and time (HH:mm) of a call, as in the translators report and the CSV. */
-export const callDatePart = (iso: string) => iso.slice(0, 10);
-export const callTimePart = (iso: string) => iso.slice(11, 16);
+export const callDatePart = (iso: string) => formatDate(iso);
+export const callTimePart = (iso: string) => formatTime(iso);
 
 /**
  * Calls of one establishment: date and time (KSA), call ID, Partner, duration, status (MWA-723, MWA-724).
@@ -58,7 +58,9 @@ export default function CallsTable({ m, language, calls, caption, showPartner = 
                     </td>
                   </>
                 ) : (
-                  <td>{formatDateTime(call.endedAt, language)}</td>
+                  <td>
+                    <span dir="ltr">{formatDateTime(call.endedAt)}</span>
+                  </td>
                 )}
                 <td>
                   <span dir="ltr">{call.callId}</span>

@@ -5,6 +5,7 @@ import { translatorCalls } from '../../../mock/mowaamah';
 import { downloadCsv, paginate, toDateInput } from '../../../utils/panel';
 import Pagination from '../../../components/Pagination/Pagination';
 import DateField from '../../../components/DateField/DateField';
+import { formatDate } from '../../../utils/format';
 import { DownloadIcon } from '../../../components/icons';
 
 const PAGE_SIZE = 10;
@@ -152,7 +153,7 @@ export default function TranslatorsReportSection({ m, language, onAnnounce }: Tr
                           <span dir="ltr">{row.videoCallId}</span>
                         </td>
                         <td>
-                          <span dir="ltr">{row.callDate}</span>
+                          <span dir="ltr">{formatDate(row.callDate)}</span>
                         </td>
                         <td>
                           <span dir="ltr">{row.callTime}</span>

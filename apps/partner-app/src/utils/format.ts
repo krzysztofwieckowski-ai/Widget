@@ -12,12 +12,15 @@ const LOCALES: Record<Language, string> = {
   ar: 'ar-SA-u-ca-gregory-nu-latn',
 };
 
-export function formatDate(isoDate: string, language: Language, withYear = true) {
-  return new Intl.DateTimeFormat(LOCALES[language], {
-    day: '2-digit',
-    month: 'short',
-    ...(withYear && { year: 'numeric' }),
-  }).format(new Date(isoDate));
+/** Agreed date format in the whole app: "28.12.2026" (same as the date fields). Works on "YYYY-MM-DD" or a full ISO string. */
+export function formatDate(isoDate: string, _language?: Language) {
+  const [year, month, day] = isoDate.slice(0, 10).split('-');
+  return `${day}.${month}.${year}`;
+}
+
+/** "10:42" — 24-hour time from an ISO string. */
+export function formatTime(isoDate: string) {
+  return isoDate.slice(11, 16);
 }
 
 /** Arabic name when the app is in Arabic and one exists (seeded mock data); otherwise the single name. */
@@ -42,12 +45,9 @@ export function formatMonth(monthKey: string, language: Language) {
   return new Intl.DateTimeFormat(LOCALES[language], { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1));
 }
 
-/** "22 Dec 2026, 10:42" — date and 24-hour time (the demo treats local time as KSA time). */
-export function formatDateTime(isoDate: string, language: Language) {
-  const date = new Date(isoDate);
-  const day = new Intl.DateTimeFormat(LOCALES[language], { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
-  const time = new Intl.DateTimeFormat(LOCALES[language], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
-  return `${day}${language === 'ar' ? '، ' : ', '}${time}`;
+/** "28.12.2026, 10:42" — agreed date format and 24-hour time (the demo treats local time as KSA time). */
+export function formatDateTime(isoDate: string, _language?: Language) {
+  return `${formatDate(isoDate)}, ${formatTime(isoDate)}`;
 }
 
 /** Short weekday names, Sunday first. */

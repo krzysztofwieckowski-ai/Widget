@@ -97,7 +97,9 @@ export default function ProvidersSection({ m, language }: { m: MvpText; language
                       <span dir="ltr">{p.phone}</span>
                     </td>
                     <td>{p.supportTypes.map((type) => m.supportTypes[type]).join(language === 'ar' ? '، ' : ', ')}</td>
-                    <td>{formatDate(p.registeredAt, language)}</td>
+                    <td>
+                      <span dir="ltr">{formatDate(p.registeredAt)}</span>
+                    </td>
                     <td>{m.genders[p.gender]}</td>
                   </tr>
                 ))}

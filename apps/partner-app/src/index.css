@@ -2612,92 +2612,8 @@ body {
 }
 
 /* =========================================================
-   29.12.2026 — side navigation, date field, establishment form parts, working hours actions
+   29.12.2026 — date field, establishment form parts, working hours actions
    ========================================================= */
-
-/* ---------- Side navigation (start side: left in EN, right in AR) ---------- */
-.app:has(> .sidebar) {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  align-items: start;
-}
-.sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  padding: 20px 0 20px 20px;
-  padding-inline: 20px 0;
-}
-.sidebar-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  height: 100%;
-  padding: 24px 16px;
-  border-radius: 12px;
-  background: var(--mvp-surface);
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.05);
-}
-.sidebar-brand { display: flex; align-items: center; gap: 14px; padding-inline: 8px; }
-.sidebar-title { font-size: 1.05rem; font-weight: 700; color: var(--mvp-text); line-height: 1.25; }
-.sidebar-nav { flex: 1; }
-.sidebar-nav ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.sidebar-spacer { flex: 1; }
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--mvp-text-muted);
-  font-weight: 500;
-  text-align: start;
-}
-.sidebar-link:hover { background: var(--mvp-row); color: var(--mvp-text); }
-.sidebar-link[aria-current='page'] {
-  background: #e7f0eb;
-  color: var(--mvp-green);
-  font-weight: 700;
-  box-shadow: inset 4px 0 0 var(--mvp-green);
-}
-[dir='rtl'] .sidebar-link[aria-current='page'] { box-shadow: inset -4px 0 0 var(--mvp-green); }
-.sidebar-link .nav-badge { margin-inline-start: auto; }
-.sidebar-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 16px;
-  border-top: 1px solid var(--mvp-line);
-}
-.sidebar-action {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--mvp-text);
-  text-align: start;
-}
-.sidebar-action .icon { width: 20px; height: 20px; }
-.sidebar-action:hover { background: var(--mvp-row); }
-.sidebar .header-in-call { flex: 1; align-items: flex-start; padding-inline: 8px; }
-.app:has(> .sidebar) .page-banner { padding-inline: 28px; }
-
-@media (max-width: 900px) {
-  .app:has(> .sidebar) { display: flex; flex-direction: column; align-items: stretch; }
-  .sidebar { position: sticky; height: auto; padding: 12px 12px 0; z-index: 10; }
-  .sidebar-inner { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; }
-  .sidebar-nav ul { flex-direction: row; flex-wrap: wrap; }
-  .sidebar-actions { flex-direction: row; padding-top: 0; border-top: 0; margin-inline-start: auto; }
-  .sidebar-link[aria-current='page'], [dir='rtl'] .sidebar-link[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--mvp-green); }
-}
 
 /* ---------- Date field: DD.MM.YYYY with a calendar button ---------- */
 .date-field { position: relative; display: flex; align-items: center; }
@@ -2767,7 +2683,4 @@ body {
 .back-link:focus-visible { outline: 3px solid var(--mvp-green); outline-offset: 2px; }
 .back-link--login { align-self: center; }
 
-/* ---------- Less space between the side menu and the content (29.12.2026) ---------- */
-.app:has(> .sidebar) .page { max-width: 1640px; margin-inline: 0; padding-inline: 24px 28px; }
-.app:has(> .sidebar) .page-banner { padding-inline: 24px 28px; }
 .data-table--fit td { overflow-wrap: anywhere; }

@@ -91,7 +91,7 @@ export default function App() {
   useStatusFavicon(!isAdmin && partner ? partner.status : null);
   useTabCallIndicator(incomingCall !== null, {
     baseTitle: isAdmin || !partner ? (isAdmin ? m.adminPanel : m.partnerPortal) : m.tabStatusTitle[partner.status],
-    incomingLabel: t.tabTitleIncoming,
+    incomingLabel: `${t.tabTitleIncoming} • ${language === 'ar' ? 'مواءمة' : 'Mowaamah'}`,
   });
 
   useEffect(() => {

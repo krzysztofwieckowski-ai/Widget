@@ -2801,3 +2801,32 @@ body {
 
 /* Table text can be selected and copied (also the establishment name, which is a button). */
 .data-table td, .data-table .table-link { -webkit-user-select: text; user-select: text; }
+
+/* ---------- Offline banner on the Partner dashboard (instead of the modal after login, Slack 30.12) ---------- */
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #1d2733;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(29, 39, 51, 0.18);
+}
+.offline-banner-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #9aa3ae;
+  box-shadow: 0 0 0 4px rgba(154, 163, 174, 0.25);
+}
+.offline-banner-text { flex: 1; min-width: 0; }
+.offline-banner-title { margin: 0 0 2px; font-size: 1.1rem; font-weight: 700; color: #fff; }
+.offline-banner-text p { margin: 0; color: #e3e7ec; }
+.offline-banner-note { margin-top: 4px !important; font-size: 0.88rem; color: #b9c2cc !important; }
+.offline-banner-button { flex: none; min-height: 44px; padding-inline: 22px; font-size: 1rem; background: #2bb673; border-color: #2bb673; color: #06281a; }
+.offline-banner-button:hover { background: #3fcb87; border-color: #3fcb87; }
+.offline-banner-button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) { .offline-banner { flex-wrap: wrap; } .offline-banner-button { width: 100%; } }

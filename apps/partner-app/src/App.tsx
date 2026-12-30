@@ -21,8 +21,8 @@ import { formatWorkingHours, isWithinWorkingHours } from './utils/panel';
 import { RINGTONE_MAX_MS, startRingtone, stopRingtone, unlockAudio } from './utils/ringtone';
 import { requestNotificationPermission, showIncomingCallNotification } from './utils/systemNotification';
 import { useTabCallIndicator } from './hooks/useTabCallIndicator';
+import { useStatusFavicon } from './hooks/useStatusTab';
 import Navbar from './components/Navbar/Navbar';
-import StartReceivingModal from './components/StartReceivingModal/StartReceivingModal';
 import AdminApp from './pages/Admin/AdminApp';
 import type { PartnerInput } from './pages/Admin/Establishment/PartnersSection';
 import LoginPage from './pages/Login/LoginPage';
@@ -67,7 +67,8 @@ export default function App() {
   const [callNotRouted, setCallNotRouted] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [isRinging, setIsRinging] = useState(false);
-  const [startModal, setStartModal] = useState<{ connectionLost: boolean } | null>(null);
+  // Offline after a lost connection (MWA-722): the Offline banner on the dashboard says why. No modal (Slack 30.12).
+  const [connectionLost, setConnectionLost] = useState(false);
   const [systemLogout, setSystemLogout] = useState(false);
   const failedLogins = useRef<Record<string, { count: number; lockedUntil?: number }>>({});
 
@@ -87,8 +88,9 @@ export default function App() {
     }
   }, [language]);
 
+  useStatusFavicon(!isAdmin && partner ? partner.status : null);
   useTabCallIndicator(incomingCall !== null, {
-    baseTitle: isAdmin ? m.adminPanel : m.partnerPortal,
+    baseTitle: isAdmin || !partner ? (isAdmin ? m.adminPanel : m.partnerPortal) : m.tabStatusTitle[partner.status],
     incomingLabel: t.tabTitleIncoming,
   });
 
@@ -153,8 +155,9 @@ export default function App() {
     requestNotificationPermission();
     setPartner(result.partner);
     setPage('dashboard');
-    // After every login the Partner is Offline and is asked whether to start receiving calls (MWA-730).
-    setStartModal({ connectionLost: false });
+    // After every login the Partner is Offline; the dashboard shows a clear Offline banner with "Go online"
+    // instead of a modal (Slack 30.12: a modal after every login is irritating).
+    setConnectionLost(false);
     return null;
   }
 
@@ -166,7 +169,7 @@ export default function App() {
     setIncomingCall(null);
     setEndedCall(null);
     setCallNotRouted(false);
-    setStartModal(null);
+    setConnectionLost(false);
   }
 
   // ---------- Admin ----------
@@ -235,6 +238,7 @@ export default function App() {
   // ---------- Partner ----------
 
   function changeStatus(status: PartnerStatus) {
+    setConnectionLost(false);
     setPartner((current) => (current ? { ...current, status } : current));
     setCallNotRouted(false);
     announce(t.statusChanged(t.statusLabels[status]));
@@ -243,7 +247,7 @@ export default function App() {
   /** Demo: the backend did not see the panel for more than 30 s, so the Partner is Offline (MWA-722). */
   function simulateConnectionLoss() {
     setPartner((current) => (current ? { ...current, status: 'OFFLINE' } : current));
-    setStartModal({ connectionLost: true });
+    setConnectionLost(true);
   }
 
   function simulateIncomingCall() {
@@ -357,6 +361,8 @@ export default function App() {
             history={establishmentHistory}
             endedNotice={endedCall && (endReasonNotice ?? (endedCall.outcome === 'CANCELLED' ? t.callCancelledNotice : null))}
             onDismissEndedCall={() => setEndedCall(null)}
+            outsideHours={outsideHours}
+            connectionLost={connectionLost}
           />
         );
     }
@@ -410,17 +416,6 @@ export default function App() {
             }
           />
           <main className={`app-main${page === 'call' ? ' app-main--call' : ''}`}>{renderPartnerPage(partner)}</main>
-          <StartReceivingModal
-            m={m}
-            open={startModal !== null}
-            outsideHours={outsideHours}
-            connectionLost={startModal?.connectionLost ?? false}
-            onAvailable={() => {
-              changeStatus('AVAILABLE');
-              setStartModal(null);
-            }}
-            onStayOffline={() => setStartModal(null)}
-          />
         </div>
       ) : (
         <LoginPage m={m} language={language} onLanguageChange={setLanguage} onLogin={handleLogin} systemLogout={systemLogout} />

@@ -30,6 +30,10 @@ type DashboardPageProps = {
   history: CallRecord[];
   endedNotice: string | null;
   onDismissEndedCall: () => void;
+  /** Working hours text when the establishment is outside its working hours now, else null. */
+  outsideHours: string | null;
+  /** The Partner was set to Offline because the connection was lost for more than 30 s. */
+  connectionLost: boolean;
 };
 
 /** Recent calls are the Partner's only call history (decision 23.12): only the Partner's own calls, paginated. */
@@ -56,6 +60,8 @@ export default function DashboardPage({
   history,
   endedNotice,
   onDismissEndedCall,
+  outsideHours,
+  connectionLost,
 }: DashboardPageProps) {
   const isAvailable = partner.status === 'AVAILABLE';
   const isBusy = partner.status === 'BUSY';
@@ -70,6 +76,22 @@ export default function DashboardPage({
       </h1>
 
       <div className="page">
+        {!isAvailable && !isBusy && (
+          <section className="offline-banner" aria-labelledby="offline-banner-title">
+            <span className="offline-banner-dot" aria-hidden="true" />
+            <div className="offline-banner-text">
+              <h2 id="offline-banner-title" className="offline-banner-title">
+                {m.offlineBannerTitle}
+              </h2>
+              <p>{connectionLost ? m.connectionLostInfo : m.offlineBannerText}</p>
+              {outsideHours && <p className="offline-banner-note">{m.outsideHoursInfo(outsideHours)}</p>}
+            </div>
+            <button type="button" className="button button--primary offline-banner-button" onClick={() => onStatusChange('AVAILABLE')}>
+              {m.goOnline}
+            </button>
+          </section>
+        )}
+
         {endedNotice && (
           <Notice onDismiss={onDismissEndedCall} dismissLabel={m.close}>
             {endedNotice}

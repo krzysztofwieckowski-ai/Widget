@@ -2807,7 +2807,7 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 0;
   padding: 18px 20px;
   border-radius: 14px;
   background: #1d2733;

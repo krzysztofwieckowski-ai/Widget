@@ -76,22 +76,6 @@ export default function DashboardPage({
       </h1>
 
       <div className="page">
-        {!isAvailable && !isBusy && (
-          <section className="offline-banner" aria-labelledby="offline-banner-title">
-            <span className="offline-banner-dot" aria-hidden="true" />
-            <div className="offline-banner-text">
-              <h2 id="offline-banner-title" className="offline-banner-title">
-                {m.offlineBannerTitle}
-              </h2>
-              <p>{connectionLost ? m.connectionLostInfo : m.offlineBannerText}</p>
-              {outsideHours && <p className="offline-banner-note">{m.outsideHoursInfo(outsideHours)}</p>}
-            </div>
-            <button type="button" className="button button--primary offline-banner-button" onClick={() => onStatusChange('AVAILABLE')}>
-              {m.goOnline}
-            </button>
-          </section>
-        )}
-
         {endedNotice && (
           <Notice onDismiss={onDismissEndedCall} dismissLabel={m.close}>
             {endedNotice}
@@ -114,13 +98,26 @@ export default function DashboardPage({
                   isRinging={isRinging}
                   onSilence={onSilenceRingtone}
                 />
-              ) : (
+              ) : isAvailable || isBusy ? (
                 <div className="dashed-box">
                   <PhoneIncomingIcon />
                   <div>
                     <p className="strong">{m.noIncomingCalls}</p>
-                    <p className="muted">{isAvailable || isBusy ? m.noIncomingCallsHint : m.offlineHint}</p>
+                    <p className="muted">{m.noIncomingCallsHint}</p>
                   </div>
+                </div>
+              ) : (
+                // Offline: the "No incoming calls" box becomes a clear Offline box with the action (30.12, no modal, no extra banner).
+                <div className="offline-banner">
+                  <span className="offline-banner-dot" aria-hidden="true" />
+                  <div className="offline-banner-text">
+                    <p className="offline-banner-title">{m.offlineBannerTitle}</p>
+                    <p>{connectionLost ? m.connectionLostInfo : m.offlineBannerText}</p>
+                    {outsideHours && <p className="offline-banner-note">{m.outsideHoursInfo(outsideHours)}</p>}
+                  </div>
+                  <button type="button" className="button button--primary offline-banner-button" onClick={() => onStatusChange('AVAILABLE')}>
+                    {m.goOnline}
+                  </button>
                 </div>
               )}
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Company, Language } from '../../../types';
 import type { MvpText } from '../../../i18n';
 import { displayName } from '../../../utils/format';
@@ -35,6 +35,17 @@ export default function EstablishmentsPage({ m, language, companies, onAdd, onOp
   }, [companies, query]);
 
   const { pageItems, pageCount, current } = paginate(filtered, page, PAGE_SIZE);
+
+
+  // Text in the table can be selected and copied: a click that ends a text selection (mouse moved while pressed,
+  // or text is selected) does not open the establishment.
+  const pressedAt = useRef<{ x: number; y: number } | null>(null);
+  const openUnlessSelecting = (id: string, event?: { clientX: number; clientY: number }) => {
+    const start = pressedAt.current;
+    const dragged = Boolean(start && event && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4);
+    if (dragged || window.getSelection()?.toString().trim()) return;
+    onOpen(id);
+  };
 
   return (
     <div className="page">
@@ -93,9 +104,20 @@ export default function EstablishmentsPage({ m, language, companies, onAdd, onOp
                 </thead>
                 <tbody>
                   {pageItems.map((company) => (
-                    <tr key={company.id} onClick={() => onOpen(company.id)}>
+                    <tr
+                      key={company.id}
+                      onMouseDown={(event) => (pressedAt.current = { x: event.clientX, y: event.clientY })}
+                      onClick={(event) => openUnlessSelecting(company.id, event)}
+                    >
                       <td>
-                        <button type="button" className="table-link" onClick={() => onOpen(company.id)}>
+                        <button
+                          type="button"
+                          className="table-link"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openUnlessSelecting(company.id, event.detail === 0 ? undefined : event);
+                          }}
+                        >
                           {displayName(company, language)}
                         </button>
                       </td>

@@ -2798,3 +2798,6 @@ body {
 .readiness-list { grid-template-columns: auto 1fr auto; column-gap: 10px; }
 .readiness-item { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
 .readiness-item > .button { justify-self: stretch; justify-content: center; }
+
+/* Table text can be selected and copied (also the establishment name, which is a button). */
+.data-table td, .data-table .table-link { -webkit-user-select: text; user-select: text; }

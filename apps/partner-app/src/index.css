@@ -2782,7 +2782,7 @@ body {
   background: #fffaf1;
 }
 .readiness--ready { border-inline-start-color: var(--mvp-green); background: #f4f9f6; }
-.readiness-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.readiness-head { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 10px; }
 .readiness-head .details-group-title { margin: 0; }
 .readiness-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .readiness-item { display: flex; align-items: center; gap: 10px; min-height: 36px; }

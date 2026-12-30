@@ -74,10 +74,7 @@ export default function PartnersSection({
   return (
     <section className="panel">
       <div className="panel-head">
-        <div>
-          <h2 className="panel-title">{m.partners}</h2>
-          <p className="muted small">{m.partnerSelfEditPostMvp}</p>
-        </div>
+        <h2 className="panel-title">{m.partners}</h2>
         <button type="button" className="button button--primary button--small" onClick={() => setForm({ partner: null })}>
           <PlusIcon />
           {m.addPartner}

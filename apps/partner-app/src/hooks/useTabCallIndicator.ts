@@ -29,7 +29,7 @@ type Texts = {
 /**
  * Shows a waiting call in the browser tab itself, so it is noticeable from another tab:
  * - favicon: phone icon with a pulsing green dot (also visible on narrow and pinned tabs);
- * - title: "(1) Incoming call · …" while the tab is active; in a background tab it blinks every
+ * - title: "📞 Incoming call" while the tab is active (no "(1)" counter, 30.12); in a background tab it blinks every
  *   second between "📞 Incoming call" and the normal title.
  * Everything is restored as soon as there is no waiting call any more (answered or declined).
  */
@@ -48,7 +48,7 @@ export function useTabCallIndicator(hasIncomingCall: boolean, { baseTitle, incom
       if (document.hidden) {
         document.title = blinkOn ? `📞 ${incomingLabel}` : baseTitle;
       } else {
-        document.title = `(1) ${incomingLabel} · ${baseTitle}`;
+        document.title = `📞 ${incomingLabel}`;
       }
       if (link) link.href = blinkOn ? CALL_ICON_WITH_DOT : CALL_ICON_PLAIN;
     }

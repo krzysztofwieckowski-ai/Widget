@@ -87,7 +87,7 @@ export const mvpAr: MvpText = {
   outsideHoursInfo: (hours) => `منشأتك الآن خارج ساعات العمل (${hours}). لا تعرض الأداة المكالمات حتى ذلك الحين.`,
   connectionLostInfo: 'تم تعيينك كغير متصل لأن الاتصال انقطع لأكثر من 30 ثانية.',
   offlineBannerTitle: 'أنت غير متصل',
-  offlineBannerText: 'لا يمكن للمتصلين الوصول إليك. بدّل إلى «متاح» لبدء استقبال المكالمات.',
+  offlineBannerText: 'بدّل إلى «متاح» لبدء استقبال المكالمات.',
   goOnline: 'التبديل إلى «متاح»',
   tabStatusTitle: { AVAILABLE: 'متاح • مواءمة', OFFLINE: 'غير متصل • مواءمة', BUSY: 'في مكالمة • مواءمة' },
   goAvailable: 'متاح',

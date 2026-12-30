@@ -90,7 +90,7 @@ export const mvpEn = {
   outsideHoursInfo: (hours: string) => `Your establishment is outside its working hours now (${hours}). The widget does not offer calls until then.`,
   connectionLostInfo: 'You were set to Offline because the connection was lost for more than 30 seconds.',
   offlineBannerTitle: 'You are Offline',
-  offlineBannerText: 'Callers can’t reach you. Switch to Available to start receiving calls.',
+  offlineBannerText: 'Switch to Available to start receiving calls.',
   goOnline: 'Switch to Available',
   tabStatusTitle: { AVAILABLE: 'Available • Mowaamah', OFFLINE: 'Offline • Mowaamah', BUSY: 'In a call • Mowaamah' } as Record<'AVAILABLE' | 'OFFLINE' | 'BUSY', string>,
   goAvailable: 'Available',
